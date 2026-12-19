@@ -56,23 +56,23 @@
       <div class="calc-card">
         <div class="calc-head">
           <h2>UK take-home pay — <span data-ty>2026/27</span></h2>
-          <p class="tybadge">Updated for the 2026/27 tax year · Checked <time datetime="2026-11-12">12 November 2026</time></p>
+          <p class="tybadge">Rates checked <time datetime="2026-11-12">12 November 2026</time></p>
         </div>
         <div class="calc-grid">
-          <form class="calc-form" id="th-form">
+          <form class="calc-form" id="th-form" autocomplete="off" novalidate>
             <label for="gross">Gross annual salary (£)</label>
-            <input id="gross" name="gross" type="number" min="0" step="100" value="35000" inputmode="decimal">
+            <input id="gross" type="number" min="0" step="0.01" value="35000" inputmode="decimal">
             <div class="row-2">
               <div>
                 <label for="taxYear">Tax year</label>
-                <select id="taxYear" name="taxYear">
+                <select id="taxYear">
                   <option value="2026/27" selected>2026/27 (current)</option>
                   <option value="2025/26">2025/26 (last year)</option>
                 </select>
               </div>
               <div>
                 <label for="taxCode">Tax code</label>
-                <input id="taxCode" name="taxCode" type="text" value="1257L" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" aria-describedby="code-hint code-note">
+                <input id="taxCode" type="text" value="1257L" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" aria-describedby="code-hint code-note">
               </div>
             </div>
             <p class="hint" id="code-hint">Copy it from your payslip or P60, for example 1257L, S1257L, BR, 0T, K475 or 1257L M1. An S prefix uses Scottish rates.</p>
@@ -80,7 +80,7 @@
             <div class="row-2">
               <div>
                 <label for="bonus">Annual bonus (£)</label>
-                <input id="bonus" name="bonus" type="number" min="0" step="100" value="0" inputmode="decimal">
+                <input id="bonus" type="number" min="0" step="0.01" value="0" inputmode="decimal">
               </div>
               <div>
                 <label for="region">Tax region</label>
@@ -101,10 +101,12 @@
               </div>
               <div>
                 <label for="pensionPct">Pension % of gross</label>
-                <input id="pensionPct" type="number" min="0" max="40" step="0.5" value="0" inputmode="decimal">
+                <input id="pensionPct" disabled aria-describedby="pension-hint pension-error" type="number" min="0" max="40" step="0.5" value="0" inputmode="decimal">
               </div>
             </div>
-            <p class="hint">Net pay reduces taxable pay, not NI. Salary sacrifice reduces both in this model. Your scheme rules can differ.</p>
+            <p class="field-error" id="pension-error" role="alert"></p>
+            <p class="hint" id="pension-hint">Enter 0% to 40% in steps of 0.5%. This range is a calculator limit. Your scheme may allow other rates. The percentage applies to salary plus bonus.</p>
+            <p class="hint">Net pay reduces taxable pay only. Salary sacrifice reduces both taxable pay and pay for NI.</p>
             <label for="studentLoan">Undergraduate student loan</label>
             <select id="studentLoan" aria-describedby="sl-hint">
               <option value="none" selected>None</option>
@@ -114,15 +116,19 @@
               <option value="plan5">Plan 5 — threshold £25,000 at 9%</option>
             </select>
             <p class="hint" id="sl-hint">Plan 5 applies to English undergraduate courses starting on or after 1 August 2023.</p>
-            <label class="check" for="pgl"><input id="pgl" name="pgl" type="checkbox" value="1"><span>I also repay a Postgraduate Loan (6% above £21,000)</span></label>
+            <label class="check" for="pgl"><input id="pgl" type="checkbox" value="1"><span>I also repay a Postgraduate Loan (6% above £21,000)</span></label>
             <details class="tip">
               <summary>How two loans are deducted</summary>
               <p>If you have an undergraduate plan and a Postgraduate Loan, your employer takes both from the same pay at once: 9% of pay above your plan’s threshold plus 6% of pay above £21,000. On £35,000 with Plan 2 that is £505.35 plus £840.00, so £1,345.35 a year. Holding two undergraduate plans is different: HMRC takes one 9% deduction above the lowest of their thresholds, so choose the plan with the lower threshold. Source: <a href="https://www.gov.uk/repaying-your-student-loan/what-you-pay">GOV.UK, repaying your student loan</a>.</p>
             </details>
             <p class="hint">On 1257L the personal allowance is £12,570, tapered by £1 for every £2 of income above £100,000. Other codes are applied as entered, as your payroll would. Employee NI 8% then 2%.</p>
+            <div class="actions">
+              <button class="btn" type="submit">See results</button>
+              <button class="btn btn-light" type="reset">Reset</button>
+            </div>
             <p class="howlink"><a href="/methodology#how-calculated">How this is calculated</a></p>
           </form>
-          <div class="calc-out" id="result">
+          <div class="calc-out" id="result" tabindex="-1">
             <div class="netpay">
               <p class="hint">Estimated take-home, <span data-ty>2026/27</span></p>
               <dl class="periods" aria-live="polite">
@@ -191,7 +197,7 @@
     </div>
   </section>
 
-  <div class="sticky-result" id="sticky-result" aria-hidden="true"><div><span>Take-home</span><strong id="sticky-monthly">—</strong></div><a href="#result" tabindex="-1">See breakdown</a></div>
+  <div class="sticky-result" id="sticky-result" hidden><div><span>Take-home</span><strong id="sticky-monthly">—</strong></div><a href="#result">See breakdown</a></div>
   <section class="hero hero-after" aria-label="About this calculator">
     <div class="wrap hero-grid">
       <div>

@@ -122,14 +122,30 @@
     return { tax, parts };
   }
 
+  // This is the calculator's supported input grid, not a legal contribution cap.
+  function pensionError(method, raw) {
+    if (method === "none") return "";
+    if (raw == null || (typeof raw === "string" && !raw.trim())) {
+      return "Enter a pension percentage from 0% to 40%, or choose None.";
+    }
+    const pct = Number(raw);
+    if ((typeof raw !== "number" && typeof raw !== "string") ||
+        !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(String(raw).trim()) ||
+        !Number.isFinite(pct) || pct < 0 || pct > 40 || !Number.isInteger(pct * 2)) {
+      return "Enter 0% to 40% in steps of 0.5% for this calculator.";
+    }
+    return "";
+  }
+
   function calc(input) {
     const year = YEARS[input.taxYear] || YEARS[TY];
     const gross = Math.max(0, Number(input.gross) || 0);
     const bonus = Math.max(0, Number(input.bonus) || 0);
     const headline = gross + bonus;
-    const pct = Math.max(0, Math.min(100, Number(input.pensionPct) || 0));
-    const pensionCash = headline * (pct / 100);
     const scheme = input.pensionType || "none";
+    const error = pensionError(scheme, input.pensionPct);
+    if (error) return { pensionError: error };
+    const pensionCash = scheme === "none" ? 0 : headline * Number(input.pensionPct) / 100;
 
     let payForTax = headline;
     let payForNi = headline;
@@ -353,7 +369,25 @@
   function run() {
     const f = readForm();
     syncYearLabels(f.taxYear);
-    render(calc(f));
+    const field = document.getElementById("pensionPct");
+    field.disabled = f.pensionType === "none";
+    field.required = !field.disabled;
+    const result = calc(f);
+    const error = result.pensionError || "";
+    field.setCustomValidity(error);
+    field.setAttribute("aria-invalid", String(!!error));
+    const message = document.getElementById("pension-error");
+    if (message.textContent !== error) message.textContent = error;
+    document.getElementById("result").hidden = !!error;
+    if (error) {
+      document.querySelectorAll("#result dd, #pb-table td, #sticky-monthly, #tax-parts, #cell-pa")
+        .forEach(node => { node.textContent = ""; });
+      document.getElementById("code-note").hidden = true;
+      document.getElementById("sticky-result").hidden = true;
+      return false;
+    }
+    render(result);
+    return true;
   }
 
   function loadExample(which) {
@@ -378,6 +412,13 @@
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("th-form");
     if (!form) return;
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const target = document.getElementById(run() ? "result" : "pensionPct");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: target.id === "result" ? "start" : "center" });
+    });
+    form.addEventListener("reset", () => queueMicrotask(run));
     form.addEventListener("input", run);
     form.addEventListener("change", run);
     document.querySelectorAll("[data-example]").forEach((btn) => {
@@ -390,10 +431,17 @@
     const out = document.getElementById("result");
     if (bar && out && "IntersectionObserver" in window) {
       const seen = { form: false, out: false };
+      function updateBar() {
+        bar.hidden = out.hidden || !seen.form || seen.out;
+        bar.classList.toggle("is-on", !bar.hidden);
+      }
+      form.addEventListener("input", updateBar);
+      form.addEventListener("change", updateBar);
+      form.addEventListener("reset", () => queueMicrotask(updateBar));
       const io = new IntersectionObserver((entries) => {
         entries.forEach((e) => { seen[e.target === out ? "out" : "form"] = e.isIntersecting; });
-        bar.classList.toggle("is-on", seen.form && !seen.out);
-      }, { threshold: 0.05 });
+        updateBar();
+      });
       io.observe(form);
       io.observe(out);
     }

@@ -468,3 +468,18 @@ main p a, main li a { overflow-wrap: anywhere; }
 .calc-form .code-note.is-error { border-left-color: #b42318; background: rgba(180,35,24,0.08); }
 .calc-form #taxCode { text-transform: uppercase; }
 .calc-form #taxCode[aria-invalid="true"] { border-color: #b42318; }
+
+/* Keep invalid or off-screen results out of the tab order and print layout. */
+#result[hidden], .sticky-result[hidden] { display: none !important; }
+.field-error { color: #9e241a; font-size: .9rem; font-weight: 600; margin: 8px 0; }
+.field-error:empty { margin: 0; }
+input[aria-invalid="true"] { border-color: #b42318; }
+input:disabled { background: #f0f3f1; color: #52685f; }
+#calculator, main, input, select, button, summary { scroll-margin-top: 80px; }
+@media (max-width: 760px) {
+  .calc-form :focus { scroll-margin-bottom: 94px; }
+  .sticky-result strong { overflow-wrap: anywhere; }
+  .sticky-result a { flex-shrink: 0; }
+}
+@media (max-height: 420px) { .sticky-result { display: none; } }
+@media print { .calc-form .actions { display: none; } }
