@@ -46,11 +46,45 @@
   <main class="section">
     <article class="wrap prose">
       <h1>Salary sacrifice versus net pay</h1>
-      <p class="byline"><span class="tybadge">Updated for the 2026/27 tax year · Checked <time datetime="2026-11-12">12 November 2026</time></span> <span class="by"><a href="/about#chris">Editor — Chris</a> · <a href="/editorial-policy">Editorial policy</a></span></p>
-      <p class="src">Updated 12 November 2026 · Tax year 2026/27</p>
-<p class="src scope">Scope: salary sacrifice versus net pay pensions. Relief at source schemes are not modelled.</p>
-      <p class="src">Checked 12 November 2026 · Tax year 2026/27 · Rest of UK · £35,000 salary · 5% employee pension · No student loan</p>
-      <p>Two schemes can both say “5%”. They do not leave the same cash in the month if one is salary sacrifice and one is a net pay arrangement. Sacrifice typically reduces the pay that income tax <em>and</em> National Insurance see. Net pay typically reduces taxable pay only.</p>
+      <p class="byline"><span class="tybadge">2026/27 tax year</span> <span class="by"><a href="/about#chris">Editor — Chris</a> · <a href="/editorial-policy">Editorial policy</a></span></p>
+      <section class="comparison" aria-labelledby="example-heading">
+        <h2 id="example-heading">£140 more a year with salary sacrifice</h2>
+        <p>Both methods put £1,750 into a pension on a £35,000 salary. Salary sacrifice saves 8% of £1,750 in employee NI, an average of £11.67 a month.</p>
+        <div class="pair"><span><b>A</b>5% salary sacrifice</span><span><b>B</b>5% net pay</span></div>
+        <p class="hint">Fictional examples for 2026/27 in England, Wales or Northern Ireland. Both use 1257L with no student or postgraduate loan. Both use the full salary and no bonus.</p>
+        <button type="button" class="btn" hidden data-preset="pension" aria-controls="comparison">Compare the two pension methods</button>
+        <div id="comparison" hidden>
+          <p class="hint edited-cases" hidden>Showing your edits. The worked example above stays fixed.</p>
+          <div class="compare-readout" role="status" tabindex="-1"></div>
+          <table>
+            <caption>Annual figures unless stated. Monthly and weekly amounts are averages.</caption>
+            <thead><tr><th scope="col">Pay and costs</th><th scope="col">Case A</th><th scope="col">Case B</th></tr></thead>
+            <tbody>
+              <tr data-amount="headline"><th scope="row">Gross pay</th><td></td><td></td></tr>
+              <tr data-amount="pensionOut"><th scope="row">Pension</th><td></td><td></td></tr>
+              <tr data-amount="tax"><th scope="row">Income tax</th><td></td><td></td></tr>
+              <tr data-amount="ni"><th scope="row">Employee NI</th><td></td><td></td></tr>
+              <tr data-amount="studentLoanUG"><th scope="row">Student loan</th><td></td><td></td></tr>
+              <tr data-amount="studentLoanPG"><th scope="row">Postgraduate</th><td></td><td></td></tr>
+              <tr data-amount="takeHome"><th scope="row">Net per year</th><td></td><td></td></tr>
+              <tr data-amount="monthly"><th scope="row">Net per month</th><td></td><td></td></tr>
+              <tr data-amount="weekly"><th scope="row">Net per week</th><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <form autocomplete="off" novalidate>
+            <details>
+              <summary>Edit both cases</summary>
+              <p class="hint">Use 0 for no bonus. This calculator accepts pensions of 0% to 40% in 0.5% steps, applied to salary plus bonus. Your scheme may use different rules. An S or C tax code overrides the region.</p>
+              <div class="case-grid"></div>
+              <button class="btn" type="submit">Show comparison</button>
+            </details>
+          </form>
+          <button class="btn btn-light reset-example" type="button">Reset example</button>
+          <p class="hint">Changes stay in this browser tab. Reset restores the two fictional cases above.</p>
+        </div>
+      </section>
+      <p><strong>A common mistake.</strong> Taking the £1,750 off a second time understates take-home. Check whether payroll already reduced gross pay and whether your scheme uses qualifying earnings or relief at source.</p>
+      <p class="check-link"><a href="#payslip-checklist">Print a payslip checklist</a> · <a href="/#calculator">Full take-home calculator</a></p>
       <h2>Worked example</h2>
       <p>Jordan earns £35,000 in England and puts 5% (£1,750) into a workplace pension. No student loan. Standard allowance.</p>
       <h3>A — salary sacrifice</h3>
@@ -69,7 +103,7 @@
         <li>Pension: £1,750.00</li>
         <li>Take-home: <strong>£27,319.60</strong></li>
       </ul>
-      <p>Same contribution into the pot. Sacrifice leaves <strong>£140 a year</strong> more — the 8% NI on the sacrificed £1,750. That is the mechanism, not a recommendation to change scheme.</p>
+      <p>Same contribution into the pot. Sacrifice leaves <strong>£140 a year</strong> more — the 8% NI on the sacrificed £1,750. Check the rules of your own scheme before comparing contributions.</p>
       <h2>A second case — £50,000 and 8%</h2>
       <p>Same country, still no student loan. Sam earns £50,000 and puts 8% (£4,000) into the pension. After the sacrifice, pay for tax and NI is £46,000, which is still under the NI upper earnings limit of £50,270, so the NI saving is still the main 8% rate rather than the 2% rate that starts above that limit.</p>
       <ul>
@@ -88,12 +122,26 @@
       <p>Relief at source — where the pension contribution comes from pay that has already had tax and NI taken, and the scheme claims basic-rate relief — is a third design and is not in the calculator. An employer also cannot use sacrifice to push pay below the National Minimum Wage or National Living Wage; this page does not test that floor. Bonus sacrifice, annual allowance and the lifetime rules are out of scope. If you are thinking of leaving an auto-enrolment scheme altogether, see <a href="/guides/opting-out-workplace-pension">opting out of a workplace pension</a>; for electric cars offered through salary sacrifice, see <a href="/guides/benefit-in-kind-company-car-tax">company car tax and benefit in kind</a>. Perks other than pensions bought through salary sacrifice are usually taxed on the salary you give up: see <a href="/guides/salary-sacrifice-benefits-ofrs">salary sacrifice for benefits (OpRA)</a> and the <a href="/guides/benefits-in-kind">benefits in kind guide</a>.</p>
       
 <!--deep-->
+<section id="payslip-checklist" aria-labelledby="check-heading">
+  <h2 id="check-heading">Payslip checklist</h2>
+  <p>Use the same tax year for both cases. Keep personal details on your own copy.</p>
+  <ul>
+    <li><strong>Pay period.</strong> Match the pay date, week or month and year-to-date totals. Separate regular pay, bonus, overtime and any back pay.</li>
+    <li><strong>Tax code.</strong> Check the allowance and any S or C prefix. W1, M1 or X can change how much tax is taken this period.</li>
+    <li><strong>Pension.</strong> Check the method, contribution rate and pensionable earnings. Separate employer contributions from deductions from your pay.</li>
+    <li><strong>Tax and NI.</strong> Compare taxable earnings with pay used for National Insurance. Check this period’s deductions separately.</li>
+    <li><strong>Loans.</strong> Match your undergraduate plan and any separate Postgraduate Loan. Check both deductions against this pay period.</li>
+    <li><strong>Net pay.</strong> Reconcile other deductions with the bank payment. Ask payroll about any unexplained difference.</li>
+  </ul>
+  <p class="hint">Take-Home Lab · Published by Tab Six Media · Editor — Chris</p>
+  <button class="btn btn-light" id="print-checklist" type="button" hidden>Print checklist</button>
+</section>
 <aside class="ad-slot ad-in-article" data-thl-ad="in-article-mid" hidden aria-label="Advertisement">
   <p class="ad-label">Advertisement</p>
   <ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-client="ca-pub-7612291779397704" data-ad-slot="9665615252" data-ad-layout="in-article" data-ad-format="fluid"></ins>
 </aside>
 <h2>Worked example — sacrificing back to £50,270</h2>
-<p>A £60,000 salary sacrificing <strong>£9,730</strong>, the exact amount above £50,270. Take-home falls from £45,357.40 to £39,714.00: only <strong>£5,643.40</strong> for £9,730 in the pension, because every sacrificed pound would have lost 40% tax and 2% NI. Paid through a net pay scheme instead, the same contribution saves tax but not NI, and take-home would be £39,519.40.</p>
+<p>On £60,000, a contribution of <strong>£9,730</strong> brings gross pay down to £50,270. This exact cash example falls between the calculator’s half-percentage steps. Take-home falls from £45,357.40 to £39,714.00: only <strong>£5,643.40</strong> for £9,730 in the pension, because every sacrificed pound would have lost 40% tax and 2% NI. Paid through a net pay scheme instead, the same contribution saves tax but not NI, and take-home would be £39,519.40.</p>
 <p>The employer also saves 15% employer NI on the sacrificed pay: £1,459.50 here. Some employers add part or all of that saving to the pension. Ask whether yours does.</p>
 <h2>What salary sacrifice changes besides tax</h2>
 <ul>
@@ -166,6 +214,8 @@
     </div>
     <div class="wrap legal">© 2026 Take-Home Lab · General information only · <a href="mailto:hello@takehomelab.co.uk">hello@takehomelab.co.uk</a>.</div>
   </footer>
+  <script src="/js/tax.js" defer></script>
+  <script src="/js/compare.js" defer></script>
   <script src="/js/thl-consent.js"></script>
   <script src="/js/nav.js" defer></script>
 </body>

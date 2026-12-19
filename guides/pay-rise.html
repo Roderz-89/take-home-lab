@@ -46,11 +46,45 @@
   <main class="section">
     <article class="wrap prose">
       <h1>What a £5,000 pay rise is worth</h1>
-      <p class="byline"><span class="tybadge">Updated for the 2026/27 tax year · Checked <time datetime="2026-11-12">12 November 2026</time></span> <span class="by"><a href="/about#chris">Editor — Chris</a> · <a href="/editorial-policy">Editorial policy</a></span></p>
-      <p class="src">Updated 12 November 2026 · Tax year 2026/27</p>
-<p class="src scope">Scope: what a rise adds to annual take-home. For one-off payments see the <a href="/guides/bonus">bonus guide</a>.</p>
-      <p class="src">Checked 12 November 2026 · Tax year 2026/27 · England, Wales or Northern Ireland · No pension · No student loan</p>
-      <p>A rise on the offer letter is not the same as a rise in the account. Below the higher-rate threshold, income tax takes 20% of the extra pay and employee National Insurance takes 8%. That leaves 72 pence of each extra pound.</p>
+      <p class="byline"><span class="tybadge">2026/27 tax year</span> <span class="by"><a href="/about#chris">Editor — Chris</a> · <a href="/editorial-policy">Editorial policy</a></span></p>
+      <section class="comparison" aria-labelledby="example-heading">
+        <h2 id="example-heading">£300 more a month</h2>
+        <p>The annual rise is £5,000. After £1,000 of extra tax and £400 of extra NI, £3,600 reaches your account over a full year.</p>
+        <div class="pair"><span><b>A</b>£30,000 salary</span><span><b>B</b>£35,000 salary</span></div>
+        <p class="hint">Fictional examples for 2026/27 in England, Wales or Northern Ireland. Both use 1257L with no student or postgraduate loan. No bonus or pension.</p>
+        <button type="button" class="btn" hidden data-preset="rise" aria-controls="comparison">Compare the two salaries</button>
+        <div id="comparison" hidden>
+          <p class="hint edited-cases" hidden>Showing your edits. The worked example above stays fixed.</p>
+          <div class="compare-readout" role="status" tabindex="-1"></div>
+          <table>
+            <caption>Annual figures unless stated. Monthly and weekly amounts are averages.</caption>
+            <thead><tr><th scope="col">Pay and costs</th><th scope="col">Case A</th><th scope="col">Case B</th></tr></thead>
+            <tbody>
+              <tr data-amount="headline"><th scope="row">Gross pay</th><td></td><td></td></tr>
+              <tr data-amount="pensionOut"><th scope="row">Pension</th><td></td><td></td></tr>
+              <tr data-amount="tax"><th scope="row">Income tax</th><td></td><td></td></tr>
+              <tr data-amount="ni"><th scope="row">Employee NI</th><td></td><td></td></tr>
+              <tr data-amount="studentLoanUG"><th scope="row">Student loan</th><td></td><td></td></tr>
+              <tr data-amount="studentLoanPG"><th scope="row">Postgraduate</th><td></td><td></td></tr>
+              <tr data-amount="takeHome"><th scope="row">Net per year</th><td></td><td></td></tr>
+              <tr data-amount="monthly"><th scope="row">Net per month</th><td></td><td></td></tr>
+              <tr data-amount="weekly"><th scope="row">Net per week</th><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <form autocomplete="off" novalidate>
+            <details>
+              <summary>Edit both cases</summary>
+              <p class="hint">Use 0 for no bonus. This calculator accepts pensions of 0% to 40% in 0.5% steps, applied to salary plus bonus. Your scheme may use different rules. An S or C tax code overrides the region.</p>
+              <div class="case-grid"></div>
+              <button class="btn" type="submit">Show comparison</button>
+            </details>
+          </form>
+          <button class="btn btn-light reset-example" type="button">Reset example</button>
+          <p class="hint">Changes stay in this browser tab. Reset restores the two fictional cases above.</p>
+        </div>
+      </section>
+      <p><strong>A common mistake.</strong> Dividing the gross rise by 12 gives £416.67. That misses the deductions. A mid-year rise also applies for only part of the year.</p>
+      <p class="check-link"><a href="#payslip-checklist">Print a payslip checklist</a> · <a href="/#calculator">Full take-home calculator</a></p>
       <h2>Worked example</h2>
       <p>Alex is paid £30,000 a year in England, with a standard personal allowance, no workplace pension in the model, and no student loan.</p>
       <ul>
@@ -83,6 +117,20 @@
 <!--deep-->
 <h2>Worked example — a rise that crosses £50,270</h2>
 <p>£48,000 to £53,000, England, Wales or Northern Ireland. The first £2,270 of the rise stays below £50,270 and keeps 72p a pound (20% tax, 8% NI): £1,634.40. The other £2,730 is above it and keeps 58p (40% tax, 2% NI): £1,583.40. Total extra take-home: <strong>£3,217.80</strong> a year, or £268.15 a month.</p>
+<section id="payslip-checklist" aria-labelledby="check-heading">
+  <h2 id="check-heading">Payslip checklist</h2>
+  <p>Use the same tax year for both cases. Keep personal details on your own copy.</p>
+  <ul>
+    <li><strong>Pay period.</strong> Match the pay date, week or month and year-to-date totals. Separate regular pay, bonus, overtime and any back pay.</li>
+    <li><strong>Tax code.</strong> Check the allowance and any S or C prefix. W1, M1 or X can change how much tax is taken this period.</li>
+    <li><strong>Pension.</strong> Check the method, contribution rate and pensionable earnings. Separate employer contributions from deductions from your pay.</li>
+    <li><strong>Tax and NI.</strong> Compare taxable earnings with pay used for National Insurance. Check this period’s deductions separately.</li>
+    <li><strong>Loans.</strong> Match your undergraduate plan and any separate Postgraduate Loan. Check both deductions against this pay period.</li>
+    <li><strong>Net pay.</strong> Reconcile other deductions with the bank payment. Ask payroll about any unexplained difference.</li>
+  </ul>
+  <p class="hint">Take-Home Lab · Published by Tab Six Media · Editor — Chris</p>
+  <button class="btn btn-light" id="print-checklist" type="button" hidden>Print checklist</button>
+</section>
 <aside class="ad-slot ad-in-article" data-thl-ad="in-article-mid" hidden aria-label="Advertisement">
   <p class="ad-label">Advertisement</p>
   <ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-client="ca-pub-7612291779397704" data-ad-slot="9665615252" data-ad-layout="in-article" data-ad-format="fluid"></ins>
@@ -162,6 +210,8 @@
     </div>
     <div class="wrap legal">© 2026 Take-Home Lab · General information only · <a href="mailto:hello@takehomelab.co.uk">hello@takehomelab.co.uk</a>.</div>
   </footer>
+  <script src="/js/tax.js" defer></script>
+  <script src="/js/compare.js" defer></script>
   <script src="/js/thl-consent.js"></script>
   <script src="/js/nav.js" defer></script>
 </body>

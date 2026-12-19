@@ -493,3 +493,48 @@ input:disabled { background: #f0f3f1; color: #52685f; }
   .calc-grid:has(#result[hidden]) .result-prompt { display: block; background: var(--hatch), var(--mint-50); border-left: 2px dashed var(--hairline); padding: 30px; }
   .result-prompt strong { color: var(--green-900); font-size: 1.22rem; }
 }
+/* Two fictional payslips, compared with the same annual model as the home page. */
+.comparison { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--green-900); border-radius: 12px; padding: clamp(14px, 3vw, 24px); margin: 18px 0; }
+.comparison [hidden], #print-checklist[hidden] { display: none; }
+.comparison h2, #payslip-checklist h2 { border: 0; margin: 0; padding: 0; }
+.comparison p { margin: 10px 0 16px; }
+.comparison .hint, .comparison caption, #payslip-checklist .hint { font-size: .88rem; line-height: 1.5; color: var(--text-muted); }
+.pair, .case-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.pair span { display: flex; gap: 10px; align-items: center; background: var(--mint-50); padding: 12px; border-radius: 8px; color: var(--green-900); font-size: .95rem; font-weight: 600; }
+.pair b { display: grid; place-items: center; border-radius: 50%; background: var(--green-900); color: white; width: 28px; height: 28px; flex-shrink: 0; }
+.pair span:last-child b { color: var(--green-950); background: var(--gold); }
+#comparison, #payslip-checklist, .compare-readout { scroll-margin-top: 82px; }
+.compare-readout { padding: 15px; color: #fff; background: var(--green-900); border-radius: 10px; text-align: center; font-size: .9rem; }
+.compare-readout strong { display: block; font-size: clamp(1.6rem, 5vw, 2.3rem); letter-spacing: -.03em; color: var(--gold); line-height: 1.25; overflow-wrap: anywhere; }
+.comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 14px 0; font-size: .94rem; font-variant-numeric: tabular-nums; }
+.comparison caption { caption-side: bottom; text-align: left; padding-top: 12px; }
+.comparison th, .comparison td { text-align: right; border-bottom: 1px solid var(--line); padding: 8px; overflow-wrap: anywhere; }
+.comparison th:first-child { width: 36%; text-align: left; }
+.comparison [data-amount="takeHome"] { background: var(--mint-50); font-weight: 650; }
+.comparison [data-amount="monthly"] { background: var(--gold-soft); font-weight: 650; }
+.comparison summary { padding: 12px 0; cursor: pointer; color: var(--green-700); font-weight: 650; text-decoration: underline; }
+.comparison fieldset { min-width: 0; margin: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; }
+.comparison legend { padding: 0 6px; color: var(--green-900); font-weight: 650; }
+.case-grid { margin: 0 0 14px; }
+.case-grid .field-error { color: #9e241a; }
+.comparison .btn, #print-checklist { min-height: 44px; line-height: 1.35; }
+.comparison .reset-example { margin-top: 8px; }
+.comparison .check input { width: 20px; height: 20px; vertical-align: middle; margin-right: 8px; }
+#payslip-checklist { border: 1px dashed var(--green-700); border-radius: 10px; padding: 20px; margin: 32px 0; background: white; }
+#payslip-checklist ul { padding-left: 0; list-style: none; }
+#payslip-checklist li { padding-left: 28px; position: relative; margin: 12px 0; }
+#payslip-checklist li::before { position: absolute; top: .3em; left: 0; content: ""; border: 1.5px solid var(--green-700); border-radius: 3px; width: 15px; height: 15px; }
+@media (max-width: 620px) {
+  .pair, .case-grid { grid-template-columns: 1fr; gap: 8px; }
+  .pair span { padding: 8px 10px; }
+  .comparison td, .comparison th { padding: 8px 2px; font-size: clamp(.76rem,3.4vw,.92rem); }
+  .comparison .btn { width: 100%; }
+  .comparison input, .comparison select { font-size: 16px; }
+}
+@media print {
+  .comparison, #print-checklist, .check-link { display: none !important; }
+  .print-checklist > :not(main), .print-checklist main > :not(article),
+  .print-checklist article > :not(#payslip-checklist) { display: none !important; }
+  .print-checklist main, .print-checklist article { padding: 0; margin: 0; width: 100%; }
+  #payslip-checklist { break-inside: avoid; border: 0; color: black; font-size: 11pt; margin: 0; }
+}

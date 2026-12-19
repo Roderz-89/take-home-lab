@@ -45,12 +45,46 @@
   <main class="section">
     <article class="wrap prose">
 <h1>Bonus take-home calculator UK</h1>
-      <p class="byline"><span class="tybadge">Updated for the 2026/27 tax year · Checked <time datetime="2026-11-12">12 November 2026</time></span> <span class="by"><a href="/about#chris">Editor — Chris</a> · <a href="/editorial-policy">Editorial policy</a></span></p>
-<p class="src">Updated 12 November 2026 · Tax year 2026/27 · England, Wales or Northern Ireland · No pension · No student loan</p>
-<p class="src scope">Scope: one-off bonuses in the annual model. For permanent pay changes see the <a href="/guides/pay-rise">pay rise guide</a>.</p>
-<p>Use this page when you need a <strong>bonus take-home calculator</strong> for UK PAYE — what a one-off bonus leaves after income tax and employee National Insurance. Concrete example for 2026/27 in England, Wales or Northern Ireland (no pension, no student loan): a <strong>£35,000</strong> salary plus a <strong>£5,000</strong> bonus is treated as £40,000 for the year. Take-home rises from <strong>£28,719.60</strong> to <strong>£32,319.60</strong>, so you keep <strong>£3,600</strong> of the bonus (£1,000 tax + £400 NI come off). Put your own figures in the calculator; the annual stack is below. Payroll may still take a different NI slice in the month the bonus is paid.</p>
-
-<h2>Worked example — annual model</h2>
+      <p class="byline"><span class="tybadge">2026/27 tax year</span> <span class="by"><a href="/about#chris">Editor — Chris</a> · <a href="/editorial-policy">Editorial policy</a></span></p>
+      <section class="comparison" aria-labelledby="example-heading">
+        <h2 id="example-heading">£3,600 more over the year</h2>
+        <p>A £5,000 bonus takes gross pay from £35,000 to £40,000. The annual estimate deducts an extra £1,000 in tax and £400 in NI.</p>
+        <div class="pair"><span><b>A</b>£35,000 salary</span><span><b>B</b>Same salary + £5,000 bonus</span></div>
+        <p class="hint">Fictional examples for 2026/27 in England, Wales or Northern Ireland. Both use 1257L with no student or postgraduate loan. No pension.</p>
+        <button type="button" class="btn" hidden data-preset="bonus" aria-controls="comparison">Compare with and without the bonus</button>
+        <div id="comparison" hidden>
+          <p class="hint edited-cases" hidden>Showing your edits. The worked example above stays fixed.</p>
+          <div class="compare-readout" role="status" tabindex="-1"></div>
+          <table>
+            <caption>Annual figures unless stated. Monthly and weekly amounts are averages.</caption>
+            <thead><tr><th scope="col">Pay and costs</th><th scope="col">Case A</th><th scope="col">Case B</th></tr></thead>
+            <tbody>
+              <tr data-amount="headline"><th scope="row">Gross pay</th><td></td><td></td></tr>
+              <tr data-amount="pensionOut"><th scope="row">Pension</th><td></td><td></td></tr>
+              <tr data-amount="tax"><th scope="row">Income tax</th><td></td><td></td></tr>
+              <tr data-amount="ni"><th scope="row">Employee NI</th><td></td><td></td></tr>
+              <tr data-amount="studentLoanUG"><th scope="row">Student loan</th><td></td><td></td></tr>
+              <tr data-amount="studentLoanPG"><th scope="row">Postgraduate</th><td></td><td></td></tr>
+              <tr data-amount="takeHome"><th scope="row">Net per year</th><td></td><td></td></tr>
+              <tr data-amount="monthly"><th scope="row">Net per month</th><td></td><td></td></tr>
+              <tr data-amount="weekly"><th scope="row">Net per week</th><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <form autocomplete="off" novalidate>
+            <details>
+              <summary>Edit both cases</summary>
+              <p class="hint">Use 0 for no bonus. This calculator accepts pensions of 0% to 40% in 0.5% steps, applied to salary plus bonus. Your scheme may use different rules. An S or C tax code overrides the region.</p>
+              <div class="case-grid"></div>
+              <button class="btn" type="submit">Show comparison</button>
+            </details>
+          </form>
+          <button class="btn btn-light reset-example" type="button">Reset example</button>
+          <p class="hint">Changes stay in this browser tab. Reset restores the two fictional cases above.</p>
+        </div>
+      </section>
+      <p><strong>A common mistake.</strong> Expecting £300 extra on each payslip would spread a one-off payment across 12 months. NI uses the pay period, so a single bonus can put part of that month’s earnings into the 2% band.</p>
+      <p class="check-link"><a href="#payslip-checklist">Print a payslip checklist</a> · <a href="/#calculator">Full take-home calculator</a></p>
+      <h2>Worked example — annual model</h2>
 <ul>
 <li>£35,000 salary, no bonus: take-home <strong>£28,719.60</strong></li>
 <li>£35,000 plus a £5,000 bonus, treated as £40,000 for the year: tax <strong>£5,486.00</strong>, NI <strong>£2,194.40</strong>, take-home <strong>£32,319.60</strong></li>
@@ -63,13 +97,27 @@
 <p>Up to a £15,270 bonus everything stays below £50,270, so the rest-of-UK column keeps 72p of each pound. Beyond that the slice above £50,270 keeps 58p. In Scotland the 42% band starts at £43,663, so bigger bonuses keep less sooner. With Plan 2, a further 9p in each pound goes to the loan.</p><!--/bl-->
 <!--deep-->
 <h2>Why the bonus month looks different</h2>
-<p>Income tax under PAYE is cumulative, so over the tax year it comes out about the same as the annual model. National Insurance is not: it is worked out per pay period. With 2026/27 monthly thresholds (£1,048 primary threshold, £4,189 upper earnings limit), a £5,000 bonus on a £35,000 salary paid in one month is worked like this:</p>
+<p>Income tax under PAYE is usually cumulative, so over the tax year it comes out about the same as the annual model. National Insurance is not: it is worked out per pay period. With 2026/27 monthly thresholds (£1,048 primary threshold, £4,189 upper earnings limit), a £5,000 bonus on a £35,000 salary paid in one month is worked like this:</p>
 <ul>
 <li>Normal month: £2,916.67 pay, NI <strong>£149.49</strong></li>
 <li>Bonus month: £7,916.67 pay. 8% up to £4,189, then 2% on the £3,727.67 above it: NI <strong>£325.83</strong></li>
 <li>Extra NI on the bonus: <strong>£176.34</strong>, against £400.00 in the annual model</li>
 </ul>
 <p>So in practice a one-off bonus usually keeps a little more than the annual table shows, because most of it is in the 2% NI band that month. The income tax for that month may look high, but that is cumulative PAYE catching up.</p>
+<section id="payslip-checklist" aria-labelledby="check-heading">
+  <h2 id="check-heading">Payslip checklist</h2>
+  <p>Use the same tax year for both cases. Keep personal details on your own copy.</p>
+  <ul>
+    <li><strong>Pay period.</strong> Match the pay date, week or month and year-to-date totals. Separate regular pay, bonus, overtime and any back pay.</li>
+    <li><strong>Tax code.</strong> Check the allowance and any S or C prefix. W1, M1 or X can change how much tax is taken this period.</li>
+    <li><strong>Pension.</strong> Check the method, contribution rate and pensionable earnings. Separate employer contributions from deductions from your pay.</li>
+    <li><strong>Tax and NI.</strong> Compare taxable earnings with pay used for National Insurance. Check this period’s deductions separately.</li>
+    <li><strong>Loans.</strong> Match your undergraduate plan and any separate Postgraduate Loan. Check both deductions against this pay period.</li>
+    <li><strong>Net pay.</strong> Reconcile other deductions with the bank payment. Ask payroll about any unexplained difference.</li>
+  </ul>
+  <p class="hint">Take-Home Lab · Published by Tab Six Media · Editor — Chris</p>
+  <button class="btn btn-light" id="print-checklist" type="button" hidden>Print checklist</button>
+</section>
 <aside class="ad-slot ad-in-article" data-thl-ad="in-article-mid" hidden aria-label="Advertisement">
   <p class="ad-label">Advertisement</p>
   <ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-client="ca-pub-7612291779397704" data-ad-slot="9665615252" data-ad-layout="in-article" data-ad-format="fluid"></ins>
@@ -95,7 +143,7 @@
 <p>If base pay plus bonus pushes annual earnings through the higher-rate and NI upper earnings hinge, the marginal mix changes: income tax on the slice above £50,270 becomes 40%, while employee NI on that slice falls to 2%. Use the calculator with the combined gross, then compare to the <a href="/guides/take-home-50270">£50,270 landing</a>.</p>
 
 <h2>Student loan on a bonus</h2>
-<p>If a loan plan is active, 9% (or 6% postgraduate) of earnings above the plan threshold also comes off. A bonus that lifts you further above the threshold increases the loan deduction in the annual model. Toggle one plan in the calculator; this page does not stack two plans.</p>
+<p>If a loan plan is active, 9% (or 6% postgraduate) of earnings above the plan threshold also comes off. A bonus that lifts you further above the threshold increases the loan deduction in the annual model. You can select one undergraduate plan and a Postgraduate Loan together in the comparison.</p>
 
 <h2>What this page does not decide</h2>
 <p>It does not predict the month the bonus lands, whether payroll uses an emergency code that month, or how pension contributions treat a one-off payment. Check that payslip before treating the annual figure as the cash that month.</p>
@@ -148,6 +196,8 @@
     </div>
     <div class="wrap legal">© 2026 Take-Home Lab · General information only · <a href="mailto:hello@takehomelab.co.uk">hello@takehomelab.co.uk</a>.</div>
   </footer>
+  <script src="/js/tax.js" defer></script>
+  <script src="/js/compare.js" defer></script>
   <script src="/js/thl-consent.js" defer></script>
   <script src="/js/nav.js" defer></script>
 </body>
