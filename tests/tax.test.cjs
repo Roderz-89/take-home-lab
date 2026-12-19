@@ -9,6 +9,7 @@ const T = ctx.TakeHomeLab;
 const base = { bonus: 0, region: "ruk", pensionType: "none", pensionPct: 0, studentLoan: "none" };
 const r2 = (n) => Math.round(n * 100) / 100;
 const cases = [
+  ["£40k Plan 2 and Postgraduate guide", { gross: 40000, studentLoan: "plan2", pgl: true }, { ug: 955.35, pg: 1140, sl: 2095.35, net: 30224.25 }],
   // [name, input, expected {ug, pg, sl, net}]
   ["£35k Plan 2 only", { gross: 35000, studentLoan: "plan2" }, { ug: 505.35, pg: 0, sl: 505.35, net: 28214.25 }],
   ["£35k PGL only (legacy studentLoan=pgl)", { gross: 35000, studentLoan: "pgl" }, { ug: 0, pg: 840, sl: 840, net: 27879.60 }],

@@ -1,6 +1,4 @@
-/* Take-Home Lab consent pop-up (thl-consent), published by Rodway Labs.
- * Mirrors Remortgage Lab's live consent set-up (ConsentModal.tsx, consent.ts,
- * consent-mode.ts, adsense.ts) as of 17 October 2026.
+/* Take-Home Lab consent pop-up (thl-consent), published by Tab Six Media.
  *
  * CONSENT SWITCH — which consent mechanism the site uses.
  *   "custom": this pop-up. Choice saved in localStorage "thl-consent" as
@@ -11,17 +9,17 @@
  *   "google": Google's certified CMP (AdSense Privacy & messaging), served by the
  *             AdSense tag. adsbygoogle.js loads on slot pages for everyone; this
  *             pop-up is not rendered; "Privacy preferences" calls
- *             googlefc.showRevocationMessage() on slot pages and goes to /cookies
- *             elsewhere (it opens /?privacy-preferences, which shows Google's message).
+ *             googlefc.showRevocationMessage() on slot pages. On other pages it opens
+ *             /?privacy-preferences to request the message on the home page.
  *             CURRENT MODE since 12 Nov 2026. Requires a published European
  *             regulations message in AdSense > Privacy & messaging.
  *
  * Storage versions:
- *   v3 (current) {v:3, ads:boolean, ts:ISO string}  — same fields as Remortgage Lab.
+ *   v3 (current) {v:3, ads:boolean, ts:ISO string}.
  *   v2 (earlier) {v:2, choice:"all"|"essential", ts:ms} — migrated once to v3
  *       (all → ads:true, essential → ads:false), keeping the original time.
  *   Anything older or unreadable is treated as unset, so the visitor is asked.
- * If storage is blocked, the choice is remembered for this page view only.
+ * Custom mode only: if storage is blocked, the choice is remembered for this page view only.
  * No non-personalised or limited-ads signal is sent (no requestNonPersonalizedAds,
  * no pauseAdRequests): with no choice or "Do not consent", nothing ad-related loads.
  * Esc does not dismiss the pop-up: a choice is required.
@@ -79,6 +77,25 @@
     var s = doc.querySelectorAll("[data-thl-ad]");
     for (var i = 0; i < s.length; i++) s[i].hidden = !show;
   }
+  // Leave the slot and account configuration intact. Supply a visible label
+  // only once Google confirms a fill, including after an unfilled response.
+  function labelSlot(node) {
+    var box = node.closest("[data-thl-ad]");
+    if (!box) return;
+    function sync() {
+      var label = box.querySelector(".ad-label");
+      if (node.getAttribute("data-ad-status") === "filled") {
+        if (!label) {
+          label = doc.createElement("p");
+          label.className = "ad-label";
+          label.textContent = "Advertisement";
+          box.prepend(label);
+        }
+      } else if (label) label.remove();
+    }
+    new MutationObserver(sync).observe(node, { attributes: true, attributeFilter: ["data-ad-status"] });
+    sync();
+  }
   function loadAds() {
     if (window.__thlAds || !hasSlot()) return; // page without an ad slot: never load AdSense
     if (CONSENT_MODE === "custom" && !hasAdsConsent()) return;
@@ -89,9 +106,14 @@
     s.src = SRC;
     s.crossOrigin = "anonymous";
     s.setAttribute("data-thl-adsense", "true");
+    s.addEventListener("error", function () {
+      setSlots(false);
+      if (pending) unavailable();
+    });
     doc.head.appendChild(s);
     var nodes = doc.querySelectorAll("ins.adsbygoogle");
     for (var i = 0; i < nodes.length; i++) {
+      labelSlot(nodes[i]);
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
     }
   }
@@ -271,25 +293,58 @@
 
   // Another tab changed the choice: follow it.
   window.addEventListener("storage", function (e) {
-    if (e.key !== null && e.key !== KEY) return;
+    if (CONSENT_MODE !== "custom" || (e.key !== null && e.key !== KEY)) return;
     var c = getConsent();
     if (c && root && !root.hidden) close();
     if (c && c.ads) loadAds();
     else if (c && !c.ads && window.__thlAds) location.reload();
   });
 
+  var pending = null;
+  function unavailable() {
+    clearTimeout(pending);
+    pending = null;
+    var note = doc.getElementById("privacy-status");
+    if (!note) {
+      note = doc.createElement("p");
+      note.id = "privacy-status";
+      note.className = "privacy-status";
+      note.setAttribute("role", "alert");
+      note.tabIndex = -1;
+      doc.body.prepend(note);
+    }
+    note.innerHTML = 'Google’s privacy settings could not open. No change was confirmed. Try again or see the <a href="/cookies">cookie policy</a> for how to clear site data.';
+    note.focus();
+    note.scrollIntoView({ block: "start" });
+  }
   function showGoogleRevocation() {
-    window.googlefc = window.googlefc || {};
-    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
-    window.googlefc.callbackQueue.push(function () {
-      if (window.googlefc.showRevocationMessage) window.googlefc.showRevocationMessage();
-    });
+    if (pending) return;
+    var note = doc.getElementById("privacy-status");
+    if (note) note.remove();
+    var fc = window.googlefc = window.googlefc || {};
+    var timer = pending = setTimeout(unavailable, 5000);
+    function reopen() {
+      if (pending !== timer) return;
+      if (typeof fc.showRevocationMessage !== "function") { unavailable(); return; }
+      clearTimeout(timer);
+      pending = null;
+      try { fc.showRevocationMessage(); } catch (e) { unavailable(); }
+    }
+    if (typeof fc.showRevocationMessage === "function") reopen();
+    else {
+      fc.callbackQueue = fc.callbackQueue || [];
+      fc.callbackQueue.push({ CONSENT_API_READY: reopen });
+    }
   }
 
   function init() {
     if (CONSENT_MODE === "google") {
       loadAds();
-      if (location.search.indexOf("privacy-preferences") !== -1 && scriptPresent()) showGoogleRevocation();
+      if (new URLSearchParams(location.search).has("privacy-preferences") && scriptPresent()) {
+        // A refresh must not clear the user's new consent record a second time.
+        history.replaceState(null, "", location.pathname + location.hash);
+        showGoogleRevocation();
+      }
       return;
     }
     var c = getConsent();

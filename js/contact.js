@@ -5,10 +5,10 @@
   var status = document.getElementById("cf-status");
   var btn = document.getElementById("cf-submit");
   document.getElementById("cf-t").value = String(Date.now());
-  document.getElementById("cf-page").value = document.referrer && document.referrer.indexOf(location.origin) === 0 ? document.referrer.slice(location.origin.length) : "";
+  document.getElementById("cf-page").value = document.referrer && new URL(document.referrer).origin === location.origin ? new URL(document.referrer).pathname : "";
 
   var MSG = {
-    ok: "Thank you. Your message has been sent to the Rodway Labs team. We aim to reply within five working days.",
+    ok: "Thank you. Your message has been sent to Take-Home Lab. We aim to reply within five working days.",
     invalid: "Please check the form: add your name, a valid email address and a message of at least 10 characters.",
     rate: "You have just sent a message. Please wait a minute before sending another.",
     origin: "The message could not be sent from this page. Please email hello@takehomelab.co.uk instead.",
