@@ -1,4 +1,4 @@
-/* Take-Home Lab consent pop-up (thl-consent), published by Rodway Labs.
+/* Take-Home Lab consent pop-up (thl-consent), published by Tab Six Media.
  * Mirrors Remortgage Lab's live consent set-up (ConsentModal.tsx, consent.ts,
  * consent-mode.ts, adsense.ts) as of 17 October 2026.
  *

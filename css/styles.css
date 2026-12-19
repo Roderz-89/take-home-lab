@@ -96,7 +96,7 @@ nav { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
 .hero h1 { color: #fff; font-size: clamp(1.9rem, 4.4vw, 3rem); font-weight: 700; line-height: 1.06; margin: 0 0 16px; letter-spacing: -0.035em; max-width: 20ch; }
 .lede { color: #d8e8df; font-size: 1.05rem; max-width: 38rem; }
 .meta { display: flex; gap: 10px; align-items: center; color: var(--green-200); font-size: 0.85rem; margin: 16px 0; }
-.avatar { width: 28px; height: 28px; border-radius: 8px; background: var(--gold); display: grid; place-items: center; font-size: 0.7rem; font-weight: 700; color: var(--green-950); }
+.avatar { width: 38px; height: 38px; padding: 3px; border-radius: 6px; background: white; display: grid; place-items: center; font-size: 0.7rem; font-weight: 700; color: var(--green-950); }
 .hero a { color: #fff; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 22px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; background: var(--green-900); color: #fff; text-decoration: none; border: 1px solid transparent; border-radius: 8px; padding: 10px 18px; font-weight: 600; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
@@ -230,9 +230,13 @@ footer ul { list-style: none; padding: 0; margin: 0; }
 .foot-legal ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
 footer li a, footer li button { display: inline-flex; align-items: center; min-height: 44px; }
 .foot-about { font-size: 0.8rem; color: var(--text-faint); margin: 14px 0 0; max-width: 28rem; }
-.foot-pub { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); }
-.foot-pub a { display: inline-flex; align-items: center; min-height: 44px; }
-.foot-pub img { width: 85px; height: 30px; display: block; }
+.foot-pub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 10px; font-size: .85rem; }
+.foot-pub a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.foot-pub img { width: 120px; height: auto; padding: 4px; background: white; border-radius: 4px; }
+.foot-pub a:last-child { font-weight: 600; }
+#chris { scroll-margin-top: 84px; }
+.publisher-line { font-size: .95rem; color: var(--text-muted); }
+.hero-editor, .hero-editor:hover { color: inherit; }
 .foot-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; min-height: 44px; }
 .foot-brand .brand-mark { width: 32px; height: 32px; }
 .foot-brand .brand-word { font-size: 17px; }
