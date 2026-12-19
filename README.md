@@ -13,8 +13,6 @@ Keep the footer, bylines and structured data consistent when adding pages.
 Regenerate `_redirects` using `node tests/gen-redirects.cjs` when paths change.
 Keep account verification files verbatim.
 
-
-
 ## Deploying
 
 Since 13 November 2026 the Cloudflare Worker `takehomelab` is connected to this repository

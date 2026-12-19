@@ -1,6 +1,4 @@
 /* Take-Home Lab consent pop-up (thl-consent), published by Tab Six Media.
- * Mirrors Remortgage Lab's live consent set-up (ConsentModal.tsx, consent.ts,
- * consent-mode.ts, adsense.ts) as of 17 October 2026.
  *
  * CONSENT SWITCH — which consent mechanism the site uses.
  *   "custom": this pop-up. Choice saved in localStorage "thl-consent" as
@@ -11,13 +9,13 @@
  *   "google": Google's certified CMP (AdSense Privacy & messaging), served by the
  *             AdSense tag. adsbygoogle.js loads on slot pages for everyone; this
  *             pop-up is not rendered; "Privacy preferences" calls
- *             googlefc.showRevocationMessage() on slot pages and goes to /cookies
- *             elsewhere (it opens /?privacy-preferences, which shows Google's message).
+ *             googlefc.showRevocationMessage() on slot pages. On other pages it opens
+ *             /?privacy-preferences to request the message on the home page.
  *             CURRENT MODE since 12 Nov 2026. Requires a published European
  *             regulations message in AdSense > Privacy & messaging.
  *
  * Storage versions:
- *   v3 (current) {v:3, ads:boolean, ts:ISO string}  — same fields as Remortgage Lab.
+ *   v3 (current) {v:3, ads:boolean, ts:ISO string}.
  *   v2 (earlier) {v:2, choice:"all"|"essential", ts:ms} — migrated once to v3
  *       (all → ads:true, essential → ads:false), keeping the original time.
  *   Anything older or unreadable is treated as unset, so the visitor is asked.
