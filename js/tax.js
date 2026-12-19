@@ -13,9 +13,10 @@
   const PA_TAPER_START = 100000;
 
   // UK (England, Wales, NI) bands: identical in 2025/26 and 2026/27 (frozen to April 2031).
+  // HMRC gives £125,140 as taxable pay. The standard allowance is fully tapered there.
   const RUK = [
     { to: 37700, rate: 0.20, name: "Basic 20%" },
-    { to: 125140 - PA, rate: 0.40, name: "Higher 40%" },
+    { to: 125140, rate: 0.40, name: "Higher 40%" },
     { to: Infinity, rate: 0.45, name: "Additional 45%" }
   ];
 
@@ -25,7 +26,7 @@
       { to: basicTop - PA, rate: 0.20, name: "Basic 20%" },
       { to: 43662 - PA, rate: 0.21, name: "Intermediate 21%" },
       { to: 75000 - PA, rate: 0.42, name: "Higher 42%" },
-      { to: 125140 - PA, rate: 0.45, name: "Advanced 45%" },
+      { to: 125140, rate: 0.45, name: "Advanced 45%" },
       { to: Infinity, rate: 0.48, name: "Top 48%" }
     ];
   }
