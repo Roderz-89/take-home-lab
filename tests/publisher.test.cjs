@@ -35,6 +35,15 @@ function walk(dir) {
     assert.equal(foot.split('href="/about#chris">Editor — Chris</a>').length, 2, file);
     assert.doesNotMatch(s, /editorial team|independent check|the checker|by hand|same person never/i);
     if (d.name === "404.html") continue;
+    if (["about.html", "terms.html"].includes(d.name))
+      assert.match(s, /Chris (?:runs|operates) [^<]*?under the trading name Tab Six Media/, file);
+    if (d.name === "privacy.html") {
+      const text = s.replace(/<[^>]+>/g, "");
+      assert.match(text, /Chris, trading as Tab Six Media, is the data controller/, file);
+      assert.ok(s.includes('href="/contact">contact Chris</a>'), file);
+    }
+    if (d.name === "terms.html")
+      assert.match(s, /Chris owns the copyright in Take-Home Lab’s original content/, file);
     const graph = JSON.parse(s.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1])["@graph"];
     const one = type => {
       const items = graph.filter(x => x["@type"] === type);

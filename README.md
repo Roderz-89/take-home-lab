@@ -1,7 +1,10 @@
 # Take-Home Lab
 
-Tab Six Media publishes this static UK take-home calculator. Chris is the founder
-and editor. The default tax year is 2026/27, with 2025/26 available for comparison.
+Tab Six Media publishes this static UK take-home calculator. Chris is its founder
+and the site’s editor. Chris trades as Tab Six Media, runs the site, is its data
+controller and owns its original content. Use only Chris’s first name in public.
+
+The default tax year is 2026/27, with 2025/26 available for comparison.
 Estimates are for general information.
 
 ## Local review
