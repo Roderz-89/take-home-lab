@@ -463,6 +463,7 @@ main > .wrap:not(.prose) > p, main > .wrap:not(.prose) > ul { max-width: 46rem; 
 /* Show an ad slot only once Google has filled it, so nobody sees an empty box */
 /* Collapsed rather than display:none, so the slot keeps its width and AdSense can still fill it. */
 .ad-slot:not(:has(ins.adsbygoogle[data-ad-status="filled"])) { height: 0; margin: 0; overflow: hidden; visibility: hidden; }
+.privacy-status { max-width: 46rem; margin: 16px auto; padding: 16px; background: var(--gold-soft); color: var(--green-950); }
 #st-table tr.is-hit { background: var(--gold-soft); box-shadow: inset 4px 0 0 var(--gold); }
 #st-table tr { scroll-margin-top: 90px; }
 main p a, main li a { overflow-wrap: anywhere; }

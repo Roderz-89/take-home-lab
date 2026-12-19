@@ -15,11 +15,14 @@ function htmlFiles(dir) {
   });
 }
 
-const CALC_END = [/<\/form>/g, /id="result"/g, /class="calc-card[^"]*"/g];
+const CALC_END = [/id="print-checklist"/g, /<\/form>/g, /id="result"/g, /class="calc-card[^"]*"/g];
 let pass = 0, fail = 0;
 for (const file of htmlFiles(root)) {
   const s = fs.readFileSync(file, "utf8");
   const ads = [...s.matchAll(/<aside class="ad-slot/g)].map((m) => m.index);
+  if (s.includes('class="ad-label"') || ads.length !== (s.match(/<ins class="adsbygoogle"/g) || []).length) {
+    fail++; console.log("FAIL inactive placeholder or missing slot", path.relative(root, file)); continue;
+  }
   if (!ads.length) continue;
   let lastCalc = -1;
   for (const re of CALC_END) for (const m of s.matchAll(re)) lastCalc = Math.max(lastCalc, m.index);
@@ -31,4 +34,4 @@ for (const file of htmlFiles(root)) {
   else { pass++; }
 }
 console.log(`${pass}/${pass + fail} pages with ads passed`);
-process.exit(fail ? 1 : 0);
+process.exit(fail || pass !== 31 ? 1 : 0);
