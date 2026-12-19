@@ -129,10 +129,10 @@
     if (raw == null || (typeof raw === "string" && !raw.trim())) {
       return "Enter a pension percentage from 0% to 40%, or choose None.";
     }
-    const pct = Number(raw);
-    if ((typeof raw !== "number" && typeof raw !== "string") ||
+    const pct = typeof raw === "string" || typeof raw === "number" ? Number(raw) : NaN;
+    if (!Number.isFinite(pct) ||
         !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(String(raw).trim()) ||
-        !Number.isFinite(pct) || pct < 0 || pct > 40 || !Number.isInteger(pct * 2)) {
+        pct < 0 || pct > 40 || !Number.isInteger(pct * 2)) {
       return "Enter 0% to 40% in steps of 0.5% for this calculator.";
     }
     return "";
@@ -397,7 +397,8 @@
       b: { taxYear: TY, taxCode: DEFAULT_CODE, gross: 35000, bonus: 0, region: "ruk", pensionType: "sacrifice", pensionPct: 5, studentLoan: "plan2" },
       c: { taxYear: TY, taxCode: DEFAULT_CODE, gross: 45000, bonus: 0, region: "scotland", pensionType: "none", pensionPct: 0, studentLoan: "plan4" }
     };
-    const e = examples[which] || examples.a;
+    if (!Object.hasOwn(examples, which)) return;
+    const e = examples[which];
     Object.keys(e).forEach((k) => {
       const node = document.getElementById(k);
       if (node) node.value = e[k];
@@ -419,7 +420,9 @@
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: target.id === "result" ? "start" : "center" });
     });
-    form.addEventListener("reset", () => queueMicrotask(run));
+    // A reset event fires before the browser restores default field values.
+    // Wait for the default action, including selects and the loan checkbox.
+    form.addEventListener("reset", () => setTimeout(run, 0));
     form.addEventListener("input", run);
     form.addEventListener("change", run);
     document.querySelectorAll("[data-example]").forEach((btn) => {
@@ -438,7 +441,7 @@
       }
       form.addEventListener("input", updateBar);
       form.addEventListener("change", updateBar);
-      form.addEventListener("reset", () => queueMicrotask(updateBar));
+      form.addEventListener("reset", () => setTimeout(updateBar, 0));
       const io = new IntersectionObserver((entries) => {
         entries.forEach((e) => { seen[e.target === out ? "out" : "form"] = e.isIntersecting; });
         updateBar();

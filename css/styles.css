@@ -487,3 +487,9 @@ input:disabled { background: #f0f3f1; color: #52685f; }
 }
 @media (max-height: 420px) { .sticky-result { display: none; } }
 @media print { .calc-form .actions { display: none; } }
+
+.result-prompt { display: none; }
+@media (min-width: 861px) {
+  .calc-grid:has(#result[hidden]) .result-prompt { display: block; background: var(--hatch), var(--mint-50); border-left: 2px dashed var(--hairline); padding: 30px; }
+  .result-prompt strong { color: var(--green-900); font-size: 1.22rem; }
+}
