@@ -35,11 +35,17 @@ const presets = {
         );
       await p.goto(host + "/");
       await fits();
+      const footer = L("footer");
+      assert.equal(await footer.getByRole("link", { name: "Part of Tab Six Media", exact: true }).count(), 1);
+      assert.equal(await footer.getByRole("button", { name: "Cookie settings" }).count(), 1);
+      assert.equal(await footer.getByText("Editor — Chris").count(), 0);
       if (width < 860) {
         await p.focus("#menu-btn");
         await p.keyboard.press("Enter");
         assert.equal(await L("#menu-btn").getAttribute("aria-expanded"), "true");
-        await p.keyboard.press("Enter");
+        await p.keyboard.press("Escape");
+        assert.equal(await L("#menu-btn").getAttribute("aria-expanded"), "false");
+        assert.ok(await L("#menu-btn").evaluate(el => el === document.activeElement));
       }
       const pct = L("#pensionPct");
       assert.ok(await pct.isDisabled());

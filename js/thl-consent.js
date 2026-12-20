@@ -4,11 +4,11 @@
  *   "custom": this pop-up. Choice saved in localStorage "thl-consent" as
  *             {"v":3,"ads":true|false,"ts":"<ISO time>"}. adsbygoogle.js loads only
  *             after Consent (or Save choices with Advertising on), and only on pages
- *             with an ad slot (ins.adsbygoogle). Footer "Privacy preferences" reopens
+ *             with an ad slot (ins.adsbygoogle). Footer "Cookie settings" reopens
  *             the pop-up. STOPGAP until AdSense approves the site.
  *   "google": Google's certified CMP (AdSense Privacy & messaging), served by the
  *             AdSense tag. adsbygoogle.js loads on slot pages for everyone; this
- *             pop-up is not rendered; "Privacy preferences" calls
+ *             pop-up is not rendered; "Cookie settings" calls
  *             googlefc.showRevocationMessage() on slot pages. On other pages it opens
  *             /?privacy-preferences to request the message on the home page.
  *             CURRENT MODE since 12 Nov 2026. Requires a published European
@@ -162,7 +162,7 @@
               '</div>' +
             '</details>' +
             '<p>Your personal data will be processed and information from your device (cookies, unique identifiers, and other device data) may be stored by, accessed by and shared with <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google, our advertising partner</a>, or used specifically by this site.</p>' +
-            '<p>Google may process some data on the basis of legitimate interest, which you can object to under Manage options. You can change or withdraw your consent at any time with <strong>Privacy preferences</strong> at the bottom of every page.</p>' +
+            '<p>Google may process some data on the basis of legitimate interest, which you can object to under Manage options. You can change or withdraw your consent at any time with <strong>Cookie settings</strong> at the bottom of every page.</p>' +
           '</div>' +
           '<div class="thl-cmp-view-opt" hidden>' +
             '<p id="thl-cmp-optdesc">Choose what you allow on this site. Google AdSense is our only advertising partner.</p>' +
@@ -274,7 +274,7 @@
     if (lastFocus && lastFocus.focus && doc.contains(lastFocus)) { try { lastFocus.focus(); } catch (e) {} }
   }
 
-  /* ---------- footer "Privacy preferences" ---------- */
+  /* ---------- footer "Cookie settings" ---------- */
   function privacyPreferences() {
     if (CONSENT_MODE === "custom") { open(); return; }
     if (scriptPresent()) { showGoogleRevocation(); return; }

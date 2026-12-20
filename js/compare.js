@@ -30,7 +30,7 @@
     ["gross", "Annual salary (£)", "number"],
     ["bonus", "Annual bonus (£)", "number"],
     ["taxYear", "Tax year", Object.keys(engine.YEARS).map(y => [y, y])],
-    ["region", "Tax region", [["ruk","England, Wales or Northern Ireland"],["scotland","Scotland"]]],
+    ["region", "Tax region", [["ruk","England, Wales & NI"],["scotland","Scotland"]]],
     ["taxCode", "Tax code", "text"],
     ["pensionType", "Pension method", [["none","None"],["sacrifice","Salary sacrifice"],["netpay","Net pay"]]],
     ["pensionPct", "Pension (% of gross)", "number"],

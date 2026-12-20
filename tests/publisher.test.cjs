@@ -21,7 +21,7 @@ function normalise(s) {
   }
   return s.normalize("NFKC").toLowerCase().replace(/[^a-z]/g, "");
 }
-let count = 0;
+let count = 0, commonFooter;
 function walk(dir) {
   for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
     if ([".git", ".wrangler", "node_modules", "tests"].includes(d.name)) continue;
@@ -32,10 +32,15 @@ function walk(dir) {
     if (!d.name.endsWith(".html") || /^google[a-f0-9]+\.html$/.test(d.name)) continue;
     count++;
     const foot = s.match(/<footer\b[^>]*>([\s\S]+?)<\/footer>/)?.[1] || "";
-    assert.equal((foot.match(/Tab Six Media/g) || []).length, 1, file);
+    commonFooter ??= foot;
+    assert.equal(foot, commonFooter, file + " has a different footer");
+    assert.equal((foot.match(/alt="Tab Six Media"/g) || []).length, 1, file);
+    assert.match(foot, /© \d{4} Tab Six Media · Take-Home Lab /, file);
+    assert.ok(foot.includes('href="mailto:hello@takehomelab.co.uk"'), file);
+    assert.ok(foot.includes('data-thl-privacy>Cookie settings</button>'), file);
     assert.ok(foot.includes('href="/about">Part of <img src="' + logo +
       '" alt="Tab Six Media" width="' + width + '" height="' + height + '"'), file);
-    assert.equal(foot.split('href="/about#chris">Editor — Chris</a>').length, 2, file);
+    assert.doesNotMatch(foot, /Chris|#chris/, file);
     assert.doesNotMatch(s, /editorial team|independent check|the checker|by hand|same person never/i);
     assert.ok(s.includes('class="brand-mark" src="/brand/takehome-lab-mark.svg" alt="Take-Home Lab"'), file);
     if (file === path.join(root, "index.html"))
