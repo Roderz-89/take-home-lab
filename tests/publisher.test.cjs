@@ -7,6 +7,9 @@ const base = "https://takehomelab.co.uk/";
 const logo = "/brand/tab-six-media.png";
 const bytes = fs.readFileSync(path.join(root, logo));
 const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20);
+const preview = "brand/og-takehomelab.png";
+const socialImage = fs.readFileSync(path.join(root, preview));
+assert.ok(width > 0 && height > 0 && fs.existsSync(path.join(root, "brand/tab-six-mark.png")));
 const oldName = ["rod", "way"].join("");
 function normalise(s) {
   for (let i = 0; i < 3; i++) {
@@ -34,7 +37,24 @@ function walk(dir) {
       '" alt="Tab Six Media" width="' + width + '" height="' + height + '"'), file);
     assert.equal(foot.split('href="/about#chris">Editor — Chris</a>').length, 2, file);
     assert.doesNotMatch(s, /editorial team|independent check|the checker|by hand|same person never/i);
+    assert.ok(s.includes('class="brand-mark" src="/brand/takehome-lab-mark.svg" alt="Take-Home Lab"'), file);
+    if (file === path.join(root, "index.html"))
+      assert.ok(s.includes('class="avatar" src="/brand/tab-six-mark.png" alt=""'), file);
+    if (s.includes('data-preset=')) {
+      const checklist = s.match(/<section id="payslip-checklist"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+      assert.ok(checklist?.includes("Take-Home Lab · Published by Tab Six Media · Editor — Chris"), file);
+    }
     if (d.name === "404.html") continue;
+    // The social card identifies the site. The organisation uses its own artwork.
+    for (const [property, value] of Object.entries({
+      site_name: "Take-Home Lab", image: base + preview,
+      "image:width": socialImage.readUInt32BE(16), "image:height": socialImage.readUInt32BE(20),
+      url: s.match(/<link rel="canonical" href="([^"]+)"/)?.[1],
+      title: s.match(/<title>(.+?)<\/title>/)?.[1],
+      description: s.match(/<meta name="description" content="([^"]+)"/)?.[1],
+    })) {
+      assert.ok(value && s.includes(`property="og:${property}" content="${value}"`), file + " og:" + property);
+    }
     if (["about.html", "terms.html"].includes(d.name))
       assert.match(s, /Chris (?:runs|operates) [^<]*?under the trading name Tab Six Media/, file);
     if (d.name === "privacy.html") {
@@ -57,6 +77,10 @@ function walk(dir) {
     assert.equal(site["@id"], base + "#site");
     assert.deepEqual(org.logo, { "@type":"ImageObject", url:base + logo.slice(1), width, height });
     assert.equal(editor.name, "Chris");
+    assert.equal(editor.jobTitle, "Editor");
+    assert.equal(editor.url, base + "about#chris");
+    assert.equal(site.url, base);
+    assert.ok(!editor.sameAs && !editor.worksFor && !editor.familyName, file);
     assert.equal(editor["@id"], base + "about#chris");
     assert.equal(org.founder["@id"], editor["@id"]);
     assert.ok(graph.some(x => ["Article", "WebPage", "WebApplication"].includes(x["@type"])), file);
