@@ -45,7 +45,7 @@ const presets = {
       assert.ok(await pct.isDisabled());
       for (const method of ["sacrifice", "netpay"]) {
         await p.selectOption("#pensionType", method);
-        for (const n of ["0", "5", "40", "-0.5", "40.5", "50", "", "0.25", "50", "5"]) {
+        for (const n of ["0", "5", "40", "-0.5", "40.5", "50", "", "0.25", "40.000000000000001", "50", "5"]) {
           await pct.fill(n);
           await pct.press("Enter");
           const ok = ["0", "5", "40"].includes(n);
@@ -54,7 +54,10 @@ const presets = {
           if (!ok) {
             assert.equal(await pct.getAttribute("aria-invalid"), "true");
             assert.match(await txt("#pension-error"), /Enter.*0.*40/);
-            assert.equal(await txt("#out-monthly"), "");
+            for (const id of ["out-annual", "out-monthly", "out-weekly", "disc-code", "tax-parts", "cell-pa"])
+              assert.equal(await txt("#" + id), "");
+            assert.equal(await L("#bd-bar").getAttribute("aria-label"), null);
+            assert.ok((await L("#pb-table td, .bd-pct").allTextContents()).every(v => !v));
             assert.equal(await txt("#sticky-monthly"), "");
             assert.equal(await vis("#sticky-result"), false);
             assert.ok(await pct.evaluate((e) => document.activeElement === e));

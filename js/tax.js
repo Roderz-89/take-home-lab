@@ -124,6 +124,14 @@
   }
 
   // This is the calculator's supported input grid, not a legal contribution cap.
+  function significantDigits(value) {
+    // Ignore formatting (e.g. 05.00 and 5e-1 both have the digit 5).
+    const digits = String(value).split(/[eE]/, 1)[0].replace(/[^0-9]/g, "").replace(/^0+/, "");
+    let end = digits.length;
+    while (end && digits[end - 1] === "0") end--;
+    return digits.slice(0, end);
+  }
+
   function pensionError(method, raw) {
     if (method === "none") return "";
     if (raw == null || (typeof raw === "string" && !raw.trim())) {
@@ -132,7 +140,9 @@
     const pct = typeof raw === "string" || typeof raw === "number" ? Number(raw) : NaN;
     if (!Number.isFinite(pct) ||
         !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(String(raw).trim()) ||
-        pct < 0 || pct > 40 || !Number.isInteger(pct * 2)) {
+        pct < 0 || pct > 40 || !Number.isInteger(pct * 2) ||
+        // Number() may round a long decimal to a supported step or underflow to zero.
+        (typeof raw === "string" && significantDigits(raw) !== significantDigits(pct))) {
       return "Enter 0% to 40% in steps of 0.5% for this calculator.";
     }
     return "";
@@ -381,8 +391,16 @@
     if (message.textContent !== error) message.textContent = error;
     document.getElementById("result").hidden = !!error;
     if (error) {
-      document.querySelectorAll("#result dd, #pb-table td, #sticky-monthly, #tax-parts, #cell-pa")
+      document.querySelectorAll("#result dd, #pb-table td, #sticky-monthly, #tax-parts, #cell-pa, #disc-code, .bd-pct, #code-note")
         .forEach(node => { node.textContent = ""; });
+      const bar = document.getElementById("bd-bar");
+      bar.removeAttribute("aria-label");
+      bar.querySelectorAll(".seg").forEach(seg => {
+        seg.removeAttribute("title");
+        seg.style.width = "0";
+        seg.hidden = true;
+      });
+      document.getElementById("taxCode").removeAttribute("aria-invalid");
       document.getElementById("code-note").hidden = true;
       document.getElementById("sticky-result").hidden = true;
       return false;
