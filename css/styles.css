@@ -505,7 +505,7 @@ input:disabled { background: #f0f3f1; color: #52685f; }
 .pair b { display: grid; place-items: center; border-radius: 50%; background: var(--green-900); color: white; width: 28px; height: 28px; flex-shrink: 0; }
 .pair span:last-child b { color: var(--green-950); background: var(--gold); }
 #comparison, #payslip-checklist, .compare-readout { scroll-margin-top: 82px; }
-.compare-readout { padding: 15px; color: #fff; background: var(--green-900); border-radius: 10px; text-align: center; font-size: .9rem; }
+.compare-readout { text-wrap: balance; padding: 15px; color: #fff; background: var(--green-900); border-radius: 10px; text-align: center; font-size: .9rem; }
 .compare-readout strong { display: block; font-size: clamp(1.6rem, 5vw, 2.3rem); letter-spacing: -.03em; color: var(--gold); line-height: 1.25; overflow-wrap: anywhere; }
 .comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 14px 0; font-size: .94rem; font-variant-numeric: tabular-nums; }
 .comparison caption { caption-side: bottom; text-align: left; padding-top: 12px; }

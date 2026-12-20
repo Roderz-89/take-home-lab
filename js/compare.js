@@ -18,6 +18,9 @@
   const form = panel.querySelector("form");
   const summary = panel.querySelector(".compare-readout");
   const result = panel.querySelector("table");
+  const edited = panel.querySelector(".edited-cases");
+  const headings = [...result.querySelectorAll("thead th[scope=col]")].slice(1);
+  const presetHeadings = headings.map(th => th.textContent);
   const editor = panel.querySelector("details");
   const printButton = document.getElementById("print-checklist");
 
@@ -115,12 +118,21 @@
       summary.textContent = "Check the highlighted entries to compare both cases.";
       return false;
     }
+    // The worked example stays fixed. Never attach its labels to edited figures.
+    const labels = edited.hidden ? presetHeadings : ["Case A", "Case B"];
+    headings.forEach((th, i) => { th.textContent = labels[i]; });
     const delta = b.takeHome - a.takeHome;
     const annual = key === "bonus";
-    const sign = delta > 0 ? "+" : delta < 0 ? "−" : "";
+    const shown = Math.round(Math.abs(delta) * 100 / (annual ? 1 : 12)) / 100;
+    const sign = shown === 0 ? "" : delta > 0 ? "+" : "−";
     const amount = document.createElement("strong");
-    amount.textContent = sign + engine.money(Math.abs(delta) / (annual ? 1 : 12));
-    summary.replaceChildren("Case B compared with A", amount, annual ? "over the year" : "per month on average");
+    amount.textContent = sign + engine.money(shown);
+    const period = annual ? "over the year" : "per month on average";
+    const context = annual ? "A single payslip can differ." :
+      Math.abs(delta) < 0.005 ? "No annual change." :
+        engine.money(Math.abs(delta)) + (delta > 0 ? " more" : " less") + " a year.";
+    const first = edited.hidden ? labels[0].toLowerCase() : labels[0];
+    summary.replaceChildren(labels[1] + " compared with " + first, amount, period + " · " + context);
     for (const row of result.querySelectorAll("tr[data-amount]")) {
       const k = row.dataset.amount;
       row.cells[1].textContent = engine.money(a[k]);
@@ -129,11 +141,11 @@
     return true;
   }
   function updateEdits() {
-    panel.querySelector(".edited-cases").hidden = false;
+    edited.hidden = false;
     update();
   }
   function load() {
-    panel.querySelector(".edited-cases").hidden = true;
+    edited.hidden = true;
     cases.forEach(({ controls }, i) => {
       const preset = { ...common, ...examples.get(key)[i] };
       for (const [field, el] of Object.entries(controls)) {

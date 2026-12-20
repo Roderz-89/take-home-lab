@@ -123,7 +123,21 @@ const presets = {
         await p.keyboard.press("Enter");
         await L(".compare-readout strong").waitFor();
         await fits();
+        const expectedLabels = {
+          "pay-rise": ["£30,000", "£35,000"],
+          bonus: ["No bonus", "With bonus"],
+          "salary-sacrifice": ["Salary sacrifice", "Net pay"],
+        }[slug];
+        const headerLabels = async () => (await L("#comparison thead th").allTextContents()).slice(1);
         const verify = async () => {
+          assert.deepEqual(await headerLabels(), expectedLabels);
+          const summary = await txt(".compare-readout");
+          assert.ok(summary.startsWith(expectedLabels[1] + " compared with " + expectedLabels[0].toLowerCase()));
+          assert.ok(summary.includes({
+            "pay-rise": "£3,600.00 more a year",
+            bonus: "A single payslip can differ",
+            "salary-sacrifice": "£140.00 less a year",
+          }[slug]));
           assert.equal(await txt(".compare-readout strong"), defs[2]);
           for (let i = 0; i < 2; i++) {
             const prefix = "#case-" + "AB"[i] + "-",
@@ -156,7 +170,11 @@ const presets = {
         await p.keyboard.press("Enter");
         await fits();
         await p.fill("#case-A-gross", "36819.17");
+        assert.deepEqual(await headerLabels(), ["Case A", "Case B"]);
         await p.selectOption("#case-B-pensionType", "netpay");
+        await p.fill("#case-B-pensionPct", "40.000000000000001");
+        assert.equal(await vis("#comparison table"), false);
+        assert.equal(await L(".compare-readout strong").count(), 0);
         await p.fill("#case-B-pensionPct", "50");
         assert.equal(await vis("#comparison table"), false);
         assert.match(await txt("#note-B"), /0.*40/);
