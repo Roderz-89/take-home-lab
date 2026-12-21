@@ -4,11 +4,11 @@
  *   "custom": this pop-up. Choice saved in localStorage "thl-consent" as
  *             {"v":3,"ads":true|false,"ts":"<ISO time>"}. adsbygoogle.js loads only
  *             after Consent (or Save choices with Advertising on), and only on pages
- *             with an ad slot (ins.adsbygoogle). Footer "Privacy preferences" reopens
+ *             with an ad slot (ins.adsbygoogle). Footer "Cookie settings" reopens
  *             the pop-up. STOPGAP until AdSense approves the site.
  *   "google": Google's certified CMP (AdSense Privacy & messaging), served by the
  *             AdSense tag. adsbygoogle.js loads on slot pages for everyone; this
- *             pop-up is not rendered; "Privacy preferences" calls
+ *             pop-up is not rendered; "Cookie settings" calls
  *             googlefc.showRevocationMessage() on slot pages. On other pages it opens
  *             /?privacy-preferences to request the message on the home page.
  *             CURRENT MODE since 12 Nov 2026. Requires a published European
@@ -105,7 +105,6 @@
     s.async = true;
     s.src = SRC;
     s.crossOrigin = "anonymous";
-    s.setAttribute("data-thl-adsense", "true");
     s.addEventListener("error", function () {
       setSlots(false);
       if (pending) unavailable();
@@ -162,7 +161,7 @@
               '</div>' +
             '</details>' +
             '<p>Your personal data will be processed and information from your device (cookies, unique identifiers, and other device data) may be stored by, accessed by and shared with <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google, our advertising partner</a>, or used specifically by this site.</p>' +
-            '<p>Google may process some data on the basis of legitimate interest, which you can object to under Manage options. You can change or withdraw your consent at any time with <strong>Privacy preferences</strong> at the bottom of every page.</p>' +
+            '<p>Google may process some data on the basis of legitimate interest, which you can object to under Manage options. You can change or withdraw your consent at any time with <strong>Cookie settings</strong> at the bottom of every page.</p>' +
           '</div>' +
           '<div class="thl-cmp-view-opt" hidden>' +
             '<p id="thl-cmp-optdesc">Choose what you allow on this site. Google AdSense is our only advertising partner.</p>' +
@@ -274,7 +273,7 @@
     if (lastFocus && lastFocus.focus && doc.contains(lastFocus)) { try { lastFocus.focus(); } catch (e) {} }
   }
 
-  /* ---------- footer "Privacy preferences" ---------- */
+  /* ---------- footer "Cookie settings" ---------- */
   function privacyPreferences() {
     if (CONSENT_MODE === "custom") { open(); return; }
     if (scriptPresent()) { showGoogleRevocation(); return; }
@@ -313,14 +312,16 @@
       note.tabIndex = -1;
       doc.body.prepend(note);
     }
-    note.innerHTML = 'Google’s privacy settings could not open. No change was confirmed. Try again or see the <a href="/cookies">cookie policy</a> for how to clear site data.';
+    note.innerHTML = 'Google’s privacy settings could not open. No change was confirmed. Try again or see the <a href="/cookies#choices">cookie policy</a> for how to clear site data.';
     note.focus();
     note.scrollIntoView({ block: "start" });
   }
-  function showGoogleRevocation() {
+  function showGoogleRevocation(fromRedirect) {
     if (pending) return;
     var note = doc.getElementById("privacy-status");
     if (note) note.remove();
+    var help = doc.getElementById("privacy-help");
+    if (help) help.remove();
     var fc = window.googlefc = window.googlefc || {};
     var timer = pending = setTimeout(unavailable, 5000);
     function reopen() {
@@ -328,7 +329,20 @@
       if (typeof fc.showRevocationMessage !== "function") { unavailable(); return; }
       clearTimeout(timer);
       pending = null;
-      try { fc.showRevocationMessage(); } catch (e) { unavailable(); }
+      try { fc.showRevocationMessage(); } catch (e) { unavailable(); return; }
+      // The API can return without a visible message. Never infer a consent choice.
+      help = doc.createElement("p");
+      help.id = "privacy-help";
+      help.setAttribute("role", "status");
+      var grid = doc.querySelector("footer .foot-grid");
+      if (!fromRedirect && grid) {
+        help.className = "wrap";
+        grid.after(help);
+      } else {
+        help.className = "privacy-status";
+        doc.body.prepend(help);
+      }
+      help.innerHTML = 'If Google’s message does not appear, <a href="/cookies#choices">see how to manage cookies in your browser</a>.';
     }
     if (typeof fc.showRevocationMessage === "function") reopen();
     else {
@@ -343,7 +357,7 @@
       if (new URLSearchParams(location.search).has("privacy-preferences") && scriptPresent()) {
         // A refresh must not clear the user's new consent record a second time.
         history.replaceState(null, "", location.pathname + location.hash);
-        showGoogleRevocation();
+        showGoogleRevocation(true);
       }
       return;
     }

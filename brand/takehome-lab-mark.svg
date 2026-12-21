@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Take-Home Lab</title><rect width="64" height="64" rx="14" fill="#0B3D2E"/><rect x="13" y="16" width="38" height="8" rx="4" fill="#FFFFFF"/><rect x="23" y="28" width="28" height="8" rx="4" fill="#9FD3BB"/><rect x="33" y="40" width="18" height="8" rx="4" fill="#F4B83A"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1146 986">
+  <title>Take-Home Lab</title>
+  <g fill="#282D34">
+    <path d="M363 921 23 587C-24 536 7 479 57 455Q77 443 89 461Z"/>
+    <path d="M366 880 93 408C52 328 133 294 220 270Q227 268 228 275Z"/>
+    <path d="M374 811 255 255C237 156 333 103 445 103Q451 103 450 109Z"/>
+    <path d="M393 822 473 144C483 67 546 1 624 1H715A40 40 0 0 1 755 41V56Q755 85 725 87C630 91 531 176 501 313Z"/>
+  </g>
+  <path fill="#0B513E" d="M422 794 536 287C557 201 631 125 717 125H967A50 50 0 0 1 1017 175V247Q1017 269 1039 269H1085A60 60 0 0 1 1145 329V790Z"/>
+  <path fill="#EB9A04" d="M425 782H1145V876A110 110 0 0 1 1035 986H453A60 60 0 0 1 394 913Z"/>
+  <path fill="none" stroke="#fff" stroke-width="67" stroke-linecap="round" d="M604 466H811M573 604H1042"/>
+</svg>

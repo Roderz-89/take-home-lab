@@ -32,7 +32,7 @@
 <body>
   <header class="site-header">
     <div class="wrap header-row">
-      <a class="brand" href="/"><img class="brand-mark" src="/brand/takehome-lab-mark.svg" alt="Take-Home Lab" width="36" height="36"><span class="brand-word" aria-hidden="true"><span class="bw-n">Take-Home</span> <span class="bw-t">Lab</span></span></a>
+      <a class="brand" href="/"><img class="brand-mark" src="/brand/takehome-lab-mark.svg" alt="Take-Home Lab" width="46" height="40"><span class="brand-word" aria-hidden="true"><span class="bw-n">Take-Home</span> <span class="bw-t">Lab</span></span></a>
       <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
       <nav id="nav" aria-label="Main">
         <a href="/" aria-current="page">Home</a>
@@ -47,16 +47,16 @@
   <main>
   <section class="hero hero-compact">
     <div class="wrap">
-        <p class="kicker">Comparing a job offer / checking a payslip?</p>
-        <h1>How much of your UK salary reaches your account?</h1>
-        <p class="lede">Work out take-home after income tax, National Insurance, student loan and pension for the 2026/27 tax year. England, Wales and Northern Ireland by default; Scotland uses its own bands.</p>
+        <p class="kicker">Tax year <span data-ty>2026/27</span></p>
+        <h1>UK take-home pay calculator</h1>
+        <p class="lede">See what you keep after Income Tax, National Insurance, pension and student loan deductions. Choose Scottish rates or those for England, Wales and Northern Ireland.</p>
     </div>
   </section>
   <section class="calc-section" id="calculator">
     <div class="wrap">
       <div class="calc-card">
         <div class="calc-head">
-          <h2>UK take-home pay — <span data-ty>2026/27</span></h2>
+          <h2>Your pay details</h2>
           <p class="tybadge">Rates checked <time datetime="2026-11-12">12 November 2026</time></p>
         </div>
         <div class="calc-grid">
@@ -86,7 +86,7 @@
               <div>
                 <label for="region">Tax region</label>
                 <select id="region">
-                  <option value="ruk" selected>England, Wales or Northern Ireland</option>
+                  <option value="ruk" selected>England, Wales &amp; NI</option>
                   <option value="scotland">Scotland</option>
                 </select>
               </div>
@@ -138,13 +138,13 @@
               <p class="hint">Estimated take-home, <span data-ty>2026/27</span></p>
               <dl class="periods" aria-live="polite">
                 <div class="period"><dt>Per year</dt><dd id="out-annual">—</dd></div>
-                <div class="period is-main"><dt>Per month</dt><dd id="out-monthly">—</dd></div>
+                <div class="period is-main"><dt>per month</dt><dd id="out-monthly">—</dd></div>
                 <div class="period"><dt>Per week</dt><dd id="out-weekly">—</dd></div>
               </dl>
               <p class="result-disclaimer"><strong>Illustrative estimate, not tax advice.</strong> Based on tax code <span id="disc-code">1257L</span> for the <span data-ty>2026/27</span> year. Your payslip can differ; check your tax code with HMRC. <a href="/disclaimer">Full disclaimer</a></p>
             </div>
             <div class="breakdown">
-              <p class="bd-title" id="bd-title">Where each £ of gross pay goes</p>
+              <p class="bd-title" id="bd-title">How your gross pay splits</p>
               <div class="bd-bar" id="bd-bar" role="img" aria-label="Breakdown of gross pay">
                 <span class="seg seg-keep" data-k="keep"></span><span class="seg seg-tax" data-k="tax"></span><span class="seg seg-ni" data-k="ni"></span><span class="seg seg-pen" data-k="pen"></span><span class="seg seg-sl" data-k="sl"></span><span class="seg seg-pgl" data-k="pgl"></span>
               </div>
@@ -157,7 +157,7 @@
                 <li data-k="pgl"><span class="sw seg-pgl" aria-hidden="true"></span><span class="bd-name">Postgraduate Loan</span><span class="bd-val bd-pct" id="pct-pgl"></span></li>
               </ul>
             </div>
-            <h3 class="pb-title" id="pb-title">Your pay, year by month by week</h3>
+            <h3 class="pb-title" id="pb-title">Pay and deductions by period</h3>
             <div class="tscroll" role="region" aria-labelledby="pb-title" tabindex="0"><table class="table pb-table" id="pb-table">
               <thead><tr><th scope="col"><span class="sr-only">Item</span></th><th scope="col">Annual</th><th scope="col">Monthly</th><th scope="col">Weekly</th></tr></thead>
               <tbody>
@@ -216,19 +216,19 @@
         </div>
         <div class="actions">
           <a class="btn" href="#calculator">Open take-home calculator</a>
-          <a class="linkish" href="/guides/pay-rise">What a pay rise is worth →</a>
+          <a class="linkish" href="/guides/bonus">What a bonus is worth →</a>
         </div>
         <div class="steps">
           <div><span class="num">1</span><strong>Gross pay</strong>Salary plus optional bonus</div>
           <div><span class="num">2</span><strong>Deductions</strong>Tax, NI, loan, pension</div>
-          <div><span class="num">3</span><strong>Packet</strong>Annual, monthly and weekly</div>
+          <div><span class="num">3</span><strong>Take-home</strong>Annual, monthly and weekly</div>
         </div>
       </div>
       <div>
         <div class="panel">
-          <h2>The headline salary is not the packet</h2>
-          <p>Tax bands, National Insurance, student loan and how your pension is taken often move the number more than the offer letter suggests. Run the numbers before you compare two jobs.</p>
-          <a class="btn" href="#calculator">Calculate take-home</a>
+          <h2>Comparing two job offers?</h2>
+          <p>Compare both salaries with the same tax code and loan plan. Then change the pension method to see how it affects take-home pay.</p>
+          <a class="btn" href="/guides/pay-rise">Compare two salaries</a>
         </div>
         <div class="panel light" style="margin-top:14px;">
           <h2 style="font-size:1rem;">What this site is</h2>
@@ -279,29 +279,27 @@
   <footer>
     <div class="wrap foot-grid">
       <div>
-        <a class="foot-brand" href="/"><img class="brand-mark" src="/brand/takehome-lab-mark.svg" alt="Take-Home Lab" width="32" height="32"><span class="brand-word" aria-hidden="true"><span class="bw-n">Take-Home</span> <span class="bw-t">Lab</span></span></a>
-        <p class="foot-about">Informational take-home pay calculator and guides for the 2026/27 tax year. Not a regulated tax or financial adviser.</p>
+        <a class="foot-brand" href="/"><img class="brand-mark" src="/brand/takehome-lab-mark.svg" alt="Take-Home Lab" width="44" height="38"><span class="brand-word" aria-hidden="true"><span class="bw-n">Take-Home</span> <span class="bw-t">Lab</span></span></a>
+        <p class="foot-about">UK take-home pay calculators and payslip guides. Estimates are for general information only. They do not replace personal tax or financial advice.</p>
         <div class="foot-pub">
           <a href="/about">Part of <img src="/brand/tab-six-media.png" alt="Tab Six Media" width="576" height="171" loading="lazy" decoding="async"></a>
-          <a href="/about#chris">Editor — Chris</a>
         </div>
       </div>
-      <div>
-        <p class="foot-h">Explore</p>
+      <section>
+        <h2>Explore</h2>
         <ul>
           <li><a href="/#calculator">Calculator</a></li>
           <li><a href="/guides/">Guides</a></li>
-          <li><a href="/methodology">Methodology</a></li>
+          <li><a href="/guides/salary-table">Salary table</a></li>
           <li><a href="/glossary">Glossary</a></li>
-          <li><a href="/about">About</a></li>
           <li><a href="/changelog">What’s changed</a></li>
-          <li><a href="https://remortgagelab.co.uk">Remortgage Lab</a></li>
-          <li><a href="https://loancalclab.net">LoanCalc Lab</a></li>
+          <li><a href="/about">About</a></li>
         </ul>
-      </div>
-      <div class="foot-legal">
-        <p class="foot-h">Legal &amp; trust</p>
+      </section>
+      <section class="foot-legal">
+        <h2>Legal &amp; trust</h2>
         <ul>
+          <li><a href="/methodology">Methodology</a></li>
           <li><a href="/privacy">Privacy</a></li>
           <li><a href="/cookies">Cookie policy</a></li>
           <li><a href="/contact">Contact</a></li>
@@ -310,11 +308,11 @@
           <li><a href="/affiliates">Affiliate disclosure</a></li>
           <li><a href="/disclaimer">Calculator disclaimer</a></li>
           <li><a href="/terms">Terms</a></li>
-          <li class="thl-pp"><button type="button" class="thl-pp-link" data-thl-privacy>Privacy preferences</button></li>
+          <li class="thl-pp"><button type="button" class="thl-pp-link" data-thl-privacy>Cookie settings</button></li>
         </ul>
-      </div>
+      </section>
     </div>
-    <div class="wrap legal">© 2026 Take-Home Lab · General information only · <a href="mailto:hello@takehomelab.co.uk">hello@takehomelab.co.uk</a>.</div>
+    <p class="wrap legal">© 2026 Tab Six Media · Take-Home Lab <span aria-hidden="true">·</span> <a href="mailto:hello@takehomelab.co.uk">hello@takehomelab.co.uk</a>.</p>
   </footer>
   <script src="js/tax.js"></script>
   <script src="/js/nav.js" defer></script>

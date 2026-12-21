@@ -2,10 +2,22 @@
   var btn = document.getElementById("menu-btn");
   var nav = document.getElementById("nav");
   if (btn && nav) {
-    btn.addEventListener("click", function () {
-      var open = nav.classList.toggle("open");
+    function setMenu(open) {
+      nav.classList.toggle("open", open);
       btn.setAttribute("aria-expanded", open ? "true" : "false");
       btn.textContent = open ? "Close" : "Menu";
+    }
+    btn.addEventListener("click", function () {
+      setMenu(!nav.classList.contains("open"));
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setMenu(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("open")) {
+        setMenu(false);
+        btn.focus();
+      }
     });
   }
   // Show "scroll sideways" hints only when a table is wider than its box.

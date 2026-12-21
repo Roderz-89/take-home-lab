@@ -35,17 +35,23 @@ const presets = {
         );
       await p.goto(host + "/");
       await fits();
+      const footer = L("footer");
+      assert.equal(await footer.getByRole("link", { name: "Part of Tab Six Media", exact: true }).count(), 1);
+      assert.equal(await footer.getByRole("button", { name: "Cookie settings" }).count(), 1);
+      assert.equal(await footer.getByText("Editor — Chris").count(), 0);
       if (width < 860) {
         await p.focus("#menu-btn");
         await p.keyboard.press("Enter");
         assert.equal(await L("#menu-btn").getAttribute("aria-expanded"), "true");
-        await p.keyboard.press("Enter");
+        await p.keyboard.press("Escape");
+        assert.equal(await L("#menu-btn").getAttribute("aria-expanded"), "false");
+        assert.ok(await L("#menu-btn").evaluate(el => el === document.activeElement));
       }
       const pct = L("#pensionPct");
       assert.ok(await pct.isDisabled());
       for (const method of ["sacrifice", "netpay"]) {
         await p.selectOption("#pensionType", method);
-        for (const n of ["0", "5", "40", "-0.5", "40.5", "50", "", "0.25", "50", "5"]) {
+        for (const n of ["0", "5", "40", "-0.5", "40.5", "50", "", "0.25", "40.000000000000001", "50", "5"]) {
           await pct.fill(n);
           await pct.press("Enter");
           const ok = ["0", "5", "40"].includes(n);
@@ -54,7 +60,10 @@ const presets = {
           if (!ok) {
             assert.equal(await pct.getAttribute("aria-invalid"), "true");
             assert.match(await txt("#pension-error"), /Enter.*0.*40/);
-            assert.equal(await txt("#out-monthly"), "");
+            for (const id of ["out-annual", "out-monthly", "out-weekly", "disc-code", "tax-parts", "cell-pa"])
+              assert.equal(await txt("#" + id), "");
+            assert.equal(await L("#bd-bar").getAttribute("aria-label"), null);
+            assert.ok((await L("#pb-table td, .bd-pct").allTextContents()).every(v => !v));
             assert.equal(await txt("#sticky-monthly"), "");
             assert.equal(await vis("#sticky-result"), false);
             assert.ok(await pct.evaluate((e) => document.activeElement === e));
@@ -120,7 +129,21 @@ const presets = {
         await p.keyboard.press("Enter");
         await L(".compare-readout strong").waitFor();
         await fits();
+        const expectedLabels = {
+          "pay-rise": ["£30,000", "£35,000"],
+          bonus: ["No bonus", "With bonus"],
+          "salary-sacrifice": ["Salary sacrifice", "Net pay"],
+        }[slug];
+        const headerLabels = async () => (await L("#comparison thead th").allTextContents()).slice(1);
         const verify = async () => {
+          assert.deepEqual(await headerLabels(), expectedLabels);
+          const summary = await txt(".compare-readout");
+          assert.ok(summary.startsWith(expectedLabels[1] + " compared with " + expectedLabels[0].toLowerCase()));
+          assert.ok(summary.includes({
+            "pay-rise": "£3,600.00 more a year",
+            bonus: "A single payslip can differ",
+            "salary-sacrifice": "£140.00 less a year",
+          }[slug]));
           assert.equal(await txt(".compare-readout strong"), defs[2]);
           for (let i = 0; i < 2; i++) {
             const prefix = "#case-" + "AB"[i] + "-",
@@ -153,7 +176,11 @@ const presets = {
         await p.keyboard.press("Enter");
         await fits();
         await p.fill("#case-A-gross", "36819.17");
+        assert.deepEqual(await headerLabels(), ["Case A", "Case B"]);
         await p.selectOption("#case-B-pensionType", "netpay");
+        await p.fill("#case-B-pensionPct", "40.000000000000001");
+        assert.equal(await vis("#comparison table"), false);
+        assert.equal(await L(".compare-readout strong").count(), 0);
         await p.fill("#case-B-pensionPct", "50");
         assert.equal(await vis("#comparison table"), false);
         assert.match(await txt("#note-B"), /0.*40/);
