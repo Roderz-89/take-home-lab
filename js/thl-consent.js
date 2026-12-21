@@ -105,7 +105,6 @@
     s.async = true;
     s.src = SRC;
     s.crossOrigin = "anonymous";
-    s.setAttribute("data-thl-adsense", "true");
     s.addEventListener("error", function () {
       setSlots(false);
       if (pending) unavailable();
@@ -313,14 +312,16 @@
       note.tabIndex = -1;
       doc.body.prepend(note);
     }
-    note.innerHTML = 'Google’s privacy settings could not open. No change was confirmed. Try again or see the <a href="/cookies">cookie policy</a> for how to clear site data.';
+    note.innerHTML = 'Google’s privacy settings could not open. No change was confirmed. Try again or see the <a href="/cookies#choices">cookie policy</a> for how to clear site data.';
     note.focus();
     note.scrollIntoView({ block: "start" });
   }
-  function showGoogleRevocation() {
+  function showGoogleRevocation(fromRedirect) {
     if (pending) return;
     var note = doc.getElementById("privacy-status");
     if (note) note.remove();
+    var help = doc.getElementById("privacy-help");
+    if (help) help.remove();
     var fc = window.googlefc = window.googlefc || {};
     var timer = pending = setTimeout(unavailable, 5000);
     function reopen() {
@@ -328,7 +329,20 @@
       if (typeof fc.showRevocationMessage !== "function") { unavailable(); return; }
       clearTimeout(timer);
       pending = null;
-      try { fc.showRevocationMessage(); } catch (e) { unavailable(); }
+      try { fc.showRevocationMessage(); } catch (e) { unavailable(); return; }
+      // The API can return without a visible message. Never infer a consent choice.
+      help = doc.createElement("p");
+      help.id = "privacy-help";
+      help.setAttribute("role", "status");
+      var grid = doc.querySelector("footer .foot-grid");
+      if (!fromRedirect && grid) {
+        help.className = "wrap";
+        grid.after(help);
+      } else {
+        help.className = "privacy-status";
+        doc.body.prepend(help);
+      }
+      help.innerHTML = 'If Google’s message does not appear, <a href="/cookies#choices">see how to manage cookies in your browser</a>.';
     }
     if (typeof fc.showRevocationMessage === "function") reopen();
     else {
@@ -343,7 +357,7 @@
       if (new URLSearchParams(location.search).has("privacy-preferences") && scriptPresent()) {
         // A refresh must not clear the user's new consent record a second time.
         history.replaceState(null, "", location.pathname + location.hash);
-        showGoogleRevocation();
+        showGoogleRevocation(true);
       }
       return;
     }

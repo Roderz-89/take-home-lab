@@ -98,6 +98,21 @@ const fixture = `(() => {
       await p.reload();
       assert.equal(await dialog.count(), 0);
       await ads(false);
+      // A callable API can return without showing a message in this region.
+      await p.evaluate(() => { window.googlefc.showRevocationMessage = () => {}; });
+      await prefs.click();
+      await prefs.click();
+      const help = p.locator("#privacy-help");
+      assert.equal(await help.count(), 1);
+      assert.equal(await help.getAttribute("role"), "status");
+      assert.equal(await help.locator("a").getAttribute("href"), "/cookies#choices");
+      assert.equal(await dialog.count(), 0);
+      assert.equal(await p.evaluate(() => localStorage.getItem("mock-choice")), "refuse");
+      assert.equal(await p.locator("script[data-thl-adsense]").count(), 0);
+      await help.locator("a").click();
+      assert.equal(p.url(), host + "/cookies#choices");
+      assert.ok(await p.isVisible("#choices"));
+      await p.goto(host);
       failed = true;
       await p.reload();
       await ads(false);
@@ -110,7 +125,7 @@ const fixture = `(() => {
       console.log(
         "PASS Google interface fixture en-GB",
         choice,
-        "reload, navigate, change, filled label and spacing, withdrawal, no-slot return, reload, blocked loader",
+        "reload, navigate, change, filled label and spacing, withdrawal, no-slot return, reload, silent API, cookie guidance, blocked loader",
       );
     }
   } finally {
