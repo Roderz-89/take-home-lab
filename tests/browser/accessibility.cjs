@@ -19,6 +19,7 @@ const assert = require("node:assert/strict");
       "/about",
     ]) {
       await p.goto(host + slug);
+      if (slug === "/") await p.click('[data-thl-act="deny"]');
       await p.evaluate(() => (document.documentElement.style.zoom = "200%"));
       if (await p.locator("[data-preset]").count()) {
         await p.click("[data-preset]");
