@@ -38,7 +38,9 @@ const assert = require("node:assert/strict");
     assert.equal(await p.locator(".is-hit").count(), 0);
     await p.goto(host + "/");
     await p.focus("#pensionType");
-    await p.keyboard.press("ArrowDown");
+    // Native macOS selects can open the menu on ArrowDown. Use type-ahead.
+    await p.keyboard.press("n");
+    assert.equal(await p.inputValue("#pensionType"), "netpay");
     await p.keyboard.press("Tab");
     assert.equal(await p.evaluate(() => document.activeElement.id), "pensionPct");
     await p.fill("#pensionPct", "50");
