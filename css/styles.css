@@ -572,7 +572,7 @@ input:disabled { background: #f0f3f1; color: #52685f; }
   .comparison input, .comparison select { font-size: 16px; }
 }
 @media print {
-  .comparison, #print-checklist, .check-link { display: none !important; }
+  .comparison:not(#bonus-month), #print-checklist, .check-link { display: none !important; }
   .print-checklist > :not(main), .print-checklist main > :not(article),
   .print-checklist article > :not(#payslip-checklist) { display: none !important; }
   .print-checklist main, .print-checklist article { padding: 0; margin: 0; width: 100%; }
