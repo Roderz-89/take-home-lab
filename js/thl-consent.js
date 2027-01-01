@@ -1,92 +1,97 @@
-/* Take-Home Lab consent pop-up (thl-consent), published by Tab Six Media.
- *
- * CONSENT SWITCH — which consent mechanism the site uses.
- *   "custom": this pop-up. Choice saved in localStorage "thl-consent" as
- *             {"v":3,"ads":true|false,"ts":"<ISO time>"}. adsbygoogle.js loads only
- *             after Consent (or Save choices with Advertising on), and only on pages
- *             with an ad slot (ins.adsbygoogle). Footer "Cookie settings" reopens
- *             the pop-up. STOPGAP until AdSense approves the site.
- *   "google": Google's certified CMP (AdSense Privacy & messaging), served by the
- *             AdSense tag. adsbygoogle.js loads on slot pages for everyone; this
- *             pop-up is not rendered; "Cookie settings" calls
- *             googlefc.showRevocationMessage() on slot pages. On other pages it opens
- *             /?privacy-preferences to request the message on the home page.
- *             CURRENT MODE since 12 Nov 2026. Requires a published European
- *             regulations message in AdSense > Privacy & messaging.
- *
- * Storage versions:
- *   v3 (current) {v:3, ads:boolean, ts:ISO string}.
- *   v2 (earlier) {v:2, choice:"all"|"essential", ts:ms} — migrated once to v3
- *       (all → ads:true, essential → ads:false), keeping the original time.
- *   Anything older or unreadable is treated as unset, so the visitor is asked.
- * Custom mode only: if storage is blocked, the choice is remembered for this page view only.
- * No non-personalised or limited-ads signal is sent (no requestNonPersonalizedAds,
- * no pauseAdRequests): with no choice or "Do not consent", nothing ad-related loads.
- * Esc does not dismiss the pop-up: a choice is required.
- */
+/* Take-Home Lab's local choice only permits Google's consent script.
+ * Google maintains the separate TCF record. Never send calculator inputs. */
 (function () {
   if (window.__thlConsentInit) return;
   window.__thlConsentInit = true;
 
-  var CONSENT_MODE = "google"; // "custom" | "google"
-  var KEY = "thl-consent";
-  var VERSION = 3;
-  var SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7612291779397704";
-  var doc = document;
-  var memoryChoice = null;
+  const KEY = "thl-consent";
+  const VERSION = 4;
+  const MAX_AGE = 365 * 86400000;
+  const SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7612291779397704";
+  const gpc = () => navigator.globalPrivacyControl === true;
+  let storageFailed = false;
 
-  /* ---------- storage ---------- */
-  function parse(raw) {
-    if (!raw) return null;
-    var o;
-    try { o = JSON.parse(raw); } catch (e) { return null; }
-    if (!o || typeof o !== "object") return null;
-    if (o.v === 3 && typeof o.ads === "boolean") return { ads: o.ads, ts: typeof o.ts === "string" ? o.ts : "" };
-    if (o.v === 2 && (o.choice === "all" || o.choice === "essential")) {
-      var c = { ads: o.choice === "all", ts: typeof o.ts === "number" ? new Date(o.ts).toISOString() : "" };
-      write(c); // one-time migration to v3
-      return c;
-    }
-    return null;
-  }
-  function write(c) {
-    try { localStorage.setItem(KEY, JSON.stringify({ v: VERSION, ads: c.ads, ts: c.ts })); } catch (e) {}
-  }
-  function getConsent() {
-    var raw = null;
-    try { raw = localStorage.getItem(KEY); } catch (e) { return memoryChoice; }
-    if (raw === null) return memoryChoice;
-    return parse(raw);
-  }
-  function hasAdsConsent() { var c = getConsent(); return !!(c && c.ads === true); }
   function saveConsent(ads) {
-    var c = { ads: !!ads, ts: new Date().toISOString() };
-    memoryChoice = c;
-    write(c);
-    return c;
-  }
-
-  /* ---------- AdSense ---------- */
-  function hasSlot() { return !!doc.querySelector("ins.adsbygoogle"); }
-  function scriptPresent() {
-    var s = doc.scripts;
-    for (var i = 0; i < s.length; i++) if (s[i].src && s[i].src.indexOf("pagead/js/adsbygoogle.js") !== -1) return true;
+    const value = JSON.stringify({ v: VERSION, ads: ads && !gpc(), ts: new Date().toISOString() });
+    try {
+      localStorage.setItem(KEY, value);
+      if (localStorage.getItem(KEY) === value) {
+        storageFailed = false;
+        return true;
+      }
+    } catch {}
+    // A failed withdrawal must never fall back to a stale opt-in on this page.
+    storageFailed = true;
+    try { localStorage.removeItem(KEY); } catch {}
     return false;
   }
-  function setSlots(show) {
-    var s = doc.querySelectorAll("[data-thl-ad]");
-    for (var i = 0; i < s.length; i++) s[i].hidden = !show;
+
+  function getConsent() {
+    if (storageFailed) return null;
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY));
+      if (!c) return null;
+      // Honour earlier refusals. Older opt-ins were for a different prompt.
+      if ((c.v === 2 && c.choice === "essential") || (c.v === 3 && c.ads === false)) {
+        return saveConsent(false) ? getConsent() : null;
+      }
+      if (c.v !== VERSION || typeof c.ads !== "boolean" || typeof c.ts !== "string") return null;
+      const age = Date.now() - Date.parse(c.ts);
+      return age >= 0 && age < MAX_AGE ? c : null;
+    } catch { return null; }
   }
-  // Leave the slot and account configuration intact. Supply a visible label
-  // only once Google confirms a fill, including after an unfilled response.
+
+  let slots, loaded = false, reviewing = false, state = "idle", watchdog, expiry;
+  function canLoad() {
+    return slots.length > 0 && location.hostname === "takehomelab.co.uk" &&
+      navigator.cookieEnabled !== false && !gpc() && getConsent()?.ads === true;
+  }
+
+  // Match LoanCalc Lab's Google vendor, purpose and publisher checks.
+  function permitsAds(data) {
+    const { vendor, purpose } = data;
+    if (typeof data.tcString !== "string" || !data.tcString.trim() ||
+        data.gdprApplies !== true || vendor?.consents?.[755] !== true) return false;
+    return [1, 3, 4, 2, 7, 9, 10].every(id => {
+      const restriction = data.publisher?.restrictions?.[id]?.[755];
+      if (restriction !== undefined && restriction !== 1 && restriction !== 2) return false;
+      const consent = purpose?.consents?.[id] === true;
+      if ([1, 3, 4].includes(id) || restriction === 1) return restriction !== 2 && consent;
+      const legitimate = vendor.legitimateInterests?.[755] === true &&
+        purpose?.legitimateInterests?.[id] === true;
+      return restriction === 2 ? legitimate : consent || legitimate;
+    });
+  }
+
+  function setState(next) {
+    clearTimeout(watchdog);
+    if (next === "allowed" && !canLoad()) next = "blocked";
+    const wasAllowed = state === "allowed";
+    state = next;
+    if (state === "waiting") watchdog = setTimeout(unavailable, 12000);
+    if (loaded) window.adsbygoogle.pauseAdRequests = state === "allowed" ? 0 : 1;
+    for (const { box, template } of slots) {
+      box.hidden = state !== "allowed";
+      if (wasAllowed && box.hidden) box.replaceChildren();
+      if (!wasAllowed && !box.hidden) {
+        const node = template.cloneNode(true);
+        box.replaceChildren(node);
+        labelSlot(node);
+        try { window.adsbygoogle.push({}); } catch { box.hidden = true; }
+      }
+    }
+    if (dialog?.open) updateStatus();
+  }
+
+  // Keep the existing slot IDs, showing a label only when an ad fills.
   function labelSlot(node) {
-    var box = node.closest("[data-thl-ad]");
-    if (!box) return;
+    const box = node.closest("[data-thl-ad]");
     function sync() {
-      var label = box.querySelector(".ad-label");
+      if (!box.contains(node)) return;
+      let label = box.querySelector(".ad-label");
       if (node.getAttribute("data-ad-status") === "filled") {
         if (!label) {
-          label = doc.createElement("p");
+          label = document.createElement("p");
           label.className = "ad-label";
           label.textContent = "Advertisement";
           box.prepend(label);
@@ -96,276 +101,249 @@
     new MutationObserver(sync).observe(node, { attributes: true, attributeFilter: ["data-ad-status"] });
     sync();
   }
-  function loadAds() {
-    if (window.__thlAds || !hasSlot()) return; // page without an ad slot: never load AdSense
-    if (CONSENT_MODE === "custom" && !hasAdsConsent()) return;
-    window.__thlAds = true;
-    setSlots(true);
-    var s = doc.createElement("script");
-    s.async = true;
-    s.src = SRC;
-    s.crossOrigin = "anonymous";
-    s.addEventListener("error", function () {
-      setSlots(false);
-      if (pending) unavailable();
-    });
-    doc.head.appendChild(s);
-    var nodes = doc.querySelectorAll("ins.adsbygoogle");
-    for (var i = 0; i < nodes.length; i++) {
-      labelSlot(nodes[i]);
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+
+  function unavailable() {
+    if (state !== "idle") setState("unavailable");
+  }
+
+  function onGoogleChoice(data, success) {
+    if (state === "idle" || !canLoad()) return setState("idle");
+    if (success !== true || !data || data.cmpStatus === "error") return unavailable();
+    if (data.eventStatus === "cmpuishown") return setState("blocked");
+    if (data.cmpStatus !== "loaded" || !["tcloaded", "useractioncomplete"].includes(data.eventStatus)) {
+      return setState("waiting");
     }
+    if (reviewing && data.eventStatus !== "useractioncomplete") return;
+    reviewing = false;
+    setState(permitsAds(data) ? "allowed" : "blocked");
+  }
+
+  function whenReady(action) {
+    setState("waiting");
+    try {
+      window.googlefc.callbackQueue.push({ CONSENT_API_READY() {
+        if (state === "idle" || !canLoad()) return;
+        try { action(); } catch { unavailable(); }
+      } });
+    } catch { unavailable(); }
+  }
+
+  function loadGoogle() {
+    if (loaded || !canLoad()) return;
+    loaded = true;
+    window.adsbygoogle ||= [];
+    window.googlefc ||= {};
+    window.googlefc.callbackQueue ||= [];
+    whenReady(() => window.__tcfapi("addEventListener", 2, onGoogleChoice));
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = SRC;
+    script.crossOrigin = "anonymous";
+    script.onerror = unavailable;
+    document.head.appendChild(script);
+  }
+
+  function syncConsent() {
+    clearTimeout(expiry);
+    if (gpc() && getConsent()?.ads !== false) saveConsent(false);
+    const choice = getConsent();
+    if (choice) {
+      const remaining = Date.parse(choice.ts) + MAX_AGE - Date.now();
+      expiry = setTimeout(syncConsent, Math.min(2147483647, Math.max(1, remaining)));
+    }
+    if (canLoad()) loadGoogle();
+    else if (loaded) {
+      setState("idle");
+      // Discard a loaded third-party runtime when permission ends.
+      if (!storageFailed) location.reload();
+    }
+  }
+
+  function reviewGoogle() {
+    if (!canLoad()) return;
+    reviewing = true;
+    dialog.close();
+    whenReady(() => {
+      if (state !== "waiting") return;
+      window.googlefc.showRevocationMessage();
+    });
+    // A callable API may return without displaying a message.
+    let help = document.getElementById("privacy-help");
+    if (!help) {
+      help = document.createElement("p");
+      help.id = "privacy-help";
+      help.className = "privacy-status";
+      help.setAttribute("role", "status");
+      help.innerHTML = 'If Google’s message does not appear, <a href="/cookies#choices">see how to manage cookies in your browser</a>.';
+      document.querySelector("footer").before(help);
+    }
+    if (state === "unavailable") open();
   }
 
   function choose(ads) {
-    var hadScript = scriptPresent();
-    saveConsent(ads);
-    close();
-    if (ads) loadAds();
-    else {
-      setSlots(false);
-      if (hadScript) location.reload(); // a loaded AdSense script cannot be removed
+    const retry = loaded && state === "idle" && ads;
+    if (!saveConsent(ads)) {
+      setState("idle");
+      toggle.setAttribute("aria-checked", "false");
+      dialog.querySelector("[role=alert]").hidden = false;
+      body.scrollTop = 0;
+      return;
     }
+    dialog.close();
+    if (retry) location.reload();
+    else syncConsent();
   }
 
-  /* ---------- pop-up ---------- */
-  var root, dialog, title, mainView, optView, mainActs, optActs, toggle, lastFocus, inerted = [];
-  var PURPOSES = [
-    ["Personalised advertising and content, advertising and content measurement, audience research and services development",
-     "Google may use information about your visit and device to choose ads that may interest you, limit how often you see them and measure how they perform."],
-    ["Store and/or access information on a device",
-     "Cookies, device identifiers or similar technologies may be stored on, or read from, your device. On this site that is only done by Google AdSense, and only if you consent."]
-  ];
-
+  let dialog, body, toggle;
   function build() {
-    if (root) return;
-    var list = "", more = "";
-    for (var i = 0; i < PURPOSES.length; i++) {
-      list += "<li>" + PURPOSES[i][0] + "</li>";
-      more += "<p><strong>" + PURPOSES[i][0] + ".</strong> " + PURPOSES[i][1] + "</p>";
-    }
-    root = doc.createElement("div");
-    root.className = "thl-cmp-overlay";
-    root.id = "thl-cmp";
-    root.setAttribute("data-consent-modal", "");
-    root.hidden = true;
-    root.innerHTML =
-      '<div class="thl-cmp" role="dialog" aria-modal="true" aria-labelledby="thl-cmp-title" aria-describedby="thl-cmp-desc" tabindex="-1">' +
-        '<div class="thl-cmp-body">' +
-          '<h2 id="thl-cmp-title">Take-Home Lab asks for your consent to use your personal data to:</h2>' +
-          '<div id="thl-cmp-desc" class="thl-cmp-view-main">' +
-            '<ul class="thl-cmp-list">' + list + '</ul>' +
-            '<details class="thl-cmp-purposes"><summary>Learn more</summary>' +
-              '<div class="thl-cmp-more">' + more +
-                '<p>Strictly necessary Cloudflare security cookies (such as __cf_bm or cf_clearance) are always on and are not part of this choice. We don\u2019t use analytics cookies.</p>' +
-              '</div>' +
-            '</details>' +
-            '<p>Your personal data will be processed and information from your device (cookies, unique identifiers, and other device data) may be stored by, accessed by and shared with <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google, our advertising partner</a>, or used specifically by this site.</p>' +
-            '<p>Google may process some data on the basis of legitimate interest, which you can object to under Manage options. You can change or withdraw your consent at any time with <strong>Cookie settings</strong> at the bottom of every page.</p>' +
-          '</div>' +
-          '<div class="thl-cmp-view-opt" hidden>' +
-            '<p id="thl-cmp-optdesc">Choose what you allow on this site. Google AdSense is our only advertising partner.</p>' +
-            '<div class="thl-cmp-options">' +
-              '<div class="thl-cmp-row">' +
-                '<div><strong>Strictly necessary</strong><br><span>Cloudflare security cookies (such as __cf_bm or cf_clearance, about 30 minutes) and your saved choice. Needed to run the site.</span></div>' +
-                '<span class="thl-cmp-always">Always on</span>' +
-              '</div>' +
-              '<div class="thl-cmp-row">' +
-                '<div><strong id="thl-cmp-ads-l">Advertising (Google AdSense)</strong><br><span id="thl-cmp-ads-d">Store and/or access information on a device, and personalised advertising and ad measurement by Google AdSense. Off means no ads are loaded.</span></div>' +
-                '<button type="button" role="switch" aria-checked="false" aria-labelledby="thl-cmp-ads-l" aria-describedby="thl-cmp-ads-d" class="thl-cmp-switch" id="thl-cmp-ads"><span class="thl-sr">Off</span></button>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-          '<p class="thl-cmp-note">You don\u2019t need to consent to use the calculator. Your choices apply to this site only. More in our <a href="/privacy">privacy policy</a> and <a href="/cookies">cookie policy</a>.</p>' +
-        '</div>' +
-        '<div class="thl-cmp-actions thl-cmp-acts-main">' +
-          '<button type="button" class="thl-cmp-btn" data-thl-act="options">Manage options</button>' +
-          '<button type="button" class="thl-cmp-btn thl-cmp-primary" data-thl-act="deny">Do not consent</button>' +
-          '<button type="button" class="thl-cmp-btn thl-cmp-primary" data-thl-act="consent">Consent</button>' +
-        '</div>' +
-        '<div class="thl-cmp-actions thl-cmp-acts-opt" hidden>' +
-          '<button type="button" class="thl-cmp-btn thl-cmp-primary" data-thl-act="deny">Do not consent</button>' +
-          '<button type="button" class="thl-cmp-btn" data-thl-act="save">Save choices</button>' +
-          '<button type="button" class="thl-cmp-btn thl-cmp-primary" data-thl-act="consent">Consent</button>' +
-          '<button type="button" class="thl-cmp-back" data-thl-act="back">Back</button>' +
-        '</div>' +
-      '</div>';
-    doc.body.appendChild(root);
-    dialog = root.querySelector(".thl-cmp");
-    title = root.querySelector("#thl-cmp-title");
-    mainView = root.querySelector(".thl-cmp-view-main");
-    optView = root.querySelector(".thl-cmp-view-opt");
-    mainActs = root.querySelector(".thl-cmp-acts-main");
-    optActs = root.querySelector(".thl-cmp-acts-opt");
-    toggle = root.querySelector("#thl-cmp-ads");
-
-    root.addEventListener("click", function (e) {
-      var b = e.target.closest ? e.target.closest("[data-thl-act]") : null;
-      if (b) {
-        var act = b.getAttribute("data-thl-act");
-        if (act === "consent") choose(true);
-        else if (act === "deny") choose(false);
-        else if (act === "save") choose(toggle.getAttribute("aria-checked") === "true");
-        else if (act === "options") showView("options");
-        else if (act === "back") showView("main");
-        return;
+    dialog = document.createElement("dialog");
+    dialog.className = "thl-cmp";
+    dialog.id = "thl-cmp";
+    dialog.setAttribute("data-consent-modal", "");
+    dialog.setAttribute("aria-labelledby", "thl-cmp-title");
+    dialog.innerHTML = `
+      <div class="thl-cmp-body">
+        <h2 id="thl-cmp-title"></h2>
+        <div role="alert" hidden>
+          <p>Your browser could not save this choice. Ads are paused on this page. Clear this site’s data in browser settings to remove any earlier choice.</p>
+          <button type="button" class="thl-cmp-btn" data-thl-act="close">Continue without ads</button>
+        </div>
+        <p id="thl-cmp-gpc">Your browser has opted out. Google’s advertising script and adverts are off on this site. The calculator and guides remain available.</p>
+        <div id="thl-cmp-main">
+          <p>Take-Home Lab works without advertising. If you allow Google’s script, Google receives your IP address and browser information and can ask about device storage, including cookies, personalised ads and measurement. A saved Google choice may apply.</p>
+          <p>We keep adverts paused until Google confirms permission. You can refuse here or in Google’s message and change your mind in <strong>Cookie settings</strong>. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses data</a></p>
+        </div>
+        <div id="thl-cmp-options">
+          <p id="thl-cmp-optdesc">This switch lets Google’s script load on pages with ad spaces. It cannot give permission for personalised ads.</p>
+          <p role="status"></p>
+          <button type="button" class="thl-cmp-btn" data-thl-act="review">Review Google consent choices</button>
+          <button type="button" class="thl-cmp-btn" data-thl-act="retry">Reload and retry Google</button>
+          <div class="thl-cmp-options">
+            <div class="thl-cmp-row">
+              <div><strong>Strictly necessary</strong><p>Security cookies that Cloudflare may set, and your saved choice (thl-consent). Needed to run the site.</p></div>
+              <span class="thl-cmp-always">Always on</span>
+            </div>
+            <div class="thl-cmp-row">
+              <div><strong id="thl-cmp-ads-l">Google consent service</strong><p id="thl-cmp-ads-d">Off stops advertising here. It does not erase an existing Google choice.</p></div>
+              <button type="button" role="switch" aria-checked="false" aria-labelledby="thl-cmp-ads-l" aria-describedby="thl-cmp-ads-d" class="thl-cmp-switch" data-thl-act="toggle"></button>
+            </div>
+          </div>
+        </div>
+        <p class="thl-cmp-note">You don’t need to consent to use the calculator. Your choices apply to this site only. More in our <a href="/privacy">privacy policy</a> and <a href="/cookies">cookie policy</a>.</p>
+      </div>
+      <div class="thl-cmp-actions">
+        <button type="button" class="thl-cmp-btn" data-thl-act="options">Manage preferences</button>
+        <button type="button" class="thl-cmp-btn thl-cmp-primary" data-thl-act="deny">Reject non-essential</button>
+        <button type="button" class="thl-cmp-btn thl-cmp-primary" data-thl-act="consent">Allow Google’s script</button>
+        <button type="button" class="thl-cmp-btn" data-thl-act="save">Save choices</button>
+        <button type="button" class="thl-cmp-back" data-thl-act="back">Back</button>
+        <button type="button" class="thl-cmp-btn thl-cmp-primary" data-thl-act="close">Done</button>
+      </div>`;
+    document.body.appendChild(dialog);
+    body = dialog.querySelector(".thl-cmp-body");
+    toggle = dialog.querySelector("[role=switch]");
+    dialog.addEventListener("click", e => {
+      switch (e.target.closest("button")?.dataset.thlAct) {
+        case "consent": choose(true); break;
+        case "deny": choose(false); break;
+        case "save": choose(toggle.getAttribute("aria-checked") === "true"); break;
+        case "toggle": toggle.setAttribute("aria-checked", toggle.getAttribute("aria-checked") !== "true"); break;
+        case "options": showView("options"); break;
+        case "back": showView("main"); break;
+        case "review": reviewGoogle(); break;
+        case "retry": location.reload(); break;
+        case "close": dialog.close(); break;
       }
-      if (e.target.closest && e.target.closest("#thl-cmp-ads")) setToggle(toggle.getAttribute("aria-checked") !== "true");
     });
-    doc.addEventListener("keydown", onKey, true);
+    dialog.addEventListener("cancel", e => {
+      if (dialog.dataset.view === "options") {
+        e.preventDefault();
+        showView("main");
+      }
+    });
+    dialog.addEventListener("keydown", e => {
+      if (e.key !== "Tab") return;
+      const items = [...dialog.querySelectorAll("button, a[href]")].filter(el => el.getClientRects().length);
+      const first = items[0], last = items.at(-1);
+      if (e.shiftKey && [first, dialog].includes(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--thl-consent-height", dialog.offsetHeight + "px");
+    }).observe(dialog);
   }
 
-  function setToggle(on) {
-    toggle.setAttribute("aria-checked", on ? "true" : "false");
-    toggle.firstChild.textContent = on ? "On" : "Off";
-  }
-  function showView(v) {
-    var opt = v === "options";
-    if (opt) setToggle(hasAdsConsent());
-    title.textContent = opt ? "Manage options" : "Take-Home Lab asks for your consent to use your personal data to:";
-    mainView.hidden = opt; mainActs.hidden = opt;
-    optView.hidden = !opt; optActs.hidden = !opt;
-    mainView.id = opt ? "" : "thl-cmp-desc";
-    optView.querySelector("p").id = opt ? "thl-cmp-desc" : "thl-cmp-optdesc";
-    (opt ? toggle : dialog).focus();
+  function updateStatus() {
+    dialog.querySelector("[role=status]").textContent =
+      !slots.length ? "This page is ad-free. To review Google’s choices, open Cookie settings on the home page." :
+      navigator.cookieEnabled === false ? "Your browser has cookies disabled. Ads are off." :
+      state === "waiting" ? "Waiting for Google. Ads are paused." :
+      state === "unavailable" ? "Google’s choices are unavailable. Ads are paused. Reload to retry. Unsaved calculator edits will be lost." :
+      state === "allowed" ? "Google has confirmed advertising permissions." :
+      "Ads are off. Google has not confirmed permission.";
+    dialog.querySelector("[data-thl-act=review]").hidden =
+      state === "idle" || state === "waiting" || typeof window.googlefc?.showRevocationMessage !== "function";
+    dialog.querySelector("[data-thl-act=retry]").hidden = state !== "unavailable";
   }
 
-  function focusables() {
-    var list = dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])');
-    var out = [];
-    for (var i = 0; i < list.length; i++) if (list[i].getClientRects().length) out.push(list[i]);
-    return out;
-  }
-  function onKey(e) {
-    if (!root || root.hidden) return;
-    if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); e.stopPropagation(); return; } // a choice is required
-    if (e.key !== "Tab") return;
-    var f = focusables();
-    if (!f.length) return;
-    var first = f[0], last = f[f.length - 1], a = doc.activeElement;
-    if (e.shiftKey && (a === first || a === dialog || !dialog.contains(a))) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && (a === last || !dialog.contains(a))) { e.preventDefault(); first.focus(); }
+  function showView(view) {
+    dialog.dataset.view = view;
+    dialog.querySelector("h2").textContent = view === "gpc" ? "Global Privacy Control is on" :
+      view === "main" ? "Allow Google’s consent service?" : "Manage preferences";
+    for (const id of ["gpc", "main", "options"]) dialog.querySelector("#thl-cmp-" + id).hidden = view !== id;
+    dialog.setAttribute("aria-describedby", "thl-cmp-" + (view === "options" ? "optdesc" : view));
+    for (const button of dialog.querySelectorAll(".thl-cmp-actions button")) {
+      const action = button.dataset.thlAct;
+      button.hidden = view === "gpc" ? action !== "close" :
+        view === "options" ? !["deny", "save", "back"].includes(action) :
+        !["options", "deny", "consent"].includes(action);
+    }
+    updateStatus();
+    body.scrollTop = 0;
+    if (dialog.open) dialog.focus();
   }
 
   function open() {
-    build();
-    if (!root.hidden) return;
-    lastFocus = doc.activeElement;
-    root.hidden = false;
-    showView("main");
-    doc.documentElement.classList.add("thl-cmp-open");
-    inerted = [];
-    var kids = doc.body.children;
-    for (var i = 0; i < kids.length; i++) {
-      var k = kids[i];
-      if (k === root || k.tagName === "SCRIPT" || k.hasAttribute("inert")) continue;
-      k.setAttribute("inert", "");
-      inerted.push(k);
-    }
-    dialog.focus();
-  }
-  function close() {
-    if (!root || root.hidden) return;
-    root.hidden = true;
-    doc.documentElement.classList.remove("thl-cmp-open");
-    for (var i = 0; i < inerted.length; i++) inerted[i].removeAttribute("inert");
-    inerted = [];
-    if (lastFocus && lastFocus.focus && doc.contains(lastFocus)) { try { lastFocus.focus(); } catch (e) {} }
-  }
-
-  /* ---------- footer "Cookie settings" ---------- */
-  function privacyPreferences() {
-    if (CONSENT_MODE === "custom") { open(); return; }
-    if (scriptPresent()) { showGoogleRevocation(); return; }
-    // Pages without an ad slot never load Google: reopen the choice on the home page.
-    location.href = "/?privacy-preferences";
-  }
-  window.thlPrivacyPreferences = privacyPreferences;
-  doc.addEventListener("click", function (e) {
-    var t = e.target.closest ? e.target.closest("[data-thl-privacy]") : null;
-    if (!t) return;
-    e.preventDefault();
-    privacyPreferences();
-  });
-  var pp = doc.querySelectorAll("[data-thl-privacy]");
-  for (var j = 0; j < pp.length; j++) if (CONSENT_MODE === "custom") pp[j].setAttribute("aria-haspopup", "dialog");
-
-  // Another tab changed the choice: follow it.
-  window.addEventListener("storage", function (e) {
-    if (CONSENT_MODE !== "custom" || (e.key !== null && e.key !== KEY)) return;
-    var c = getConsent();
-    if (c && root && !root.hidden) close();
-    if (c && c.ads) loadAds();
-    else if (c && !c.ads && window.__thlAds) location.reload();
-  });
-
-  var pending = null;
-  function unavailable() {
-    clearTimeout(pending);
-    pending = null;
-    var note = doc.getElementById("privacy-status");
-    if (!note) {
-      note = doc.createElement("p");
-      note.id = "privacy-status";
-      note.className = "privacy-status";
-      note.setAttribute("role", "alert");
-      note.tabIndex = -1;
-      doc.body.prepend(note);
-    }
-    note.innerHTML = 'Google’s privacy settings could not open. No change was confirmed. Try again or see the <a href="/cookies#choices">cookie policy</a> for how to clear site data.';
-    note.focus();
-    note.scrollIntoView({ block: "start" });
-  }
-  function showGoogleRevocation(fromRedirect) {
-    if (pending) return;
-    var note = doc.getElementById("privacy-status");
-    if (note) note.remove();
-    var help = doc.getElementById("privacy-help");
-    if (help) help.remove();
-    var fc = window.googlefc = window.googlefc || {};
-    var timer = pending = setTimeout(unavailable, 5000);
-    function reopen() {
-      if (pending !== timer) return;
-      if (typeof fc.showRevocationMessage !== "function") { unavailable(); return; }
-      clearTimeout(timer);
-      pending = null;
-      try { fc.showRevocationMessage(); } catch (e) { unavailable(); return; }
-      // The API can return without a visible message. Never infer a consent choice.
-      help = doc.createElement("p");
-      help.id = "privacy-help";
-      help.setAttribute("role", "status");
-      var grid = doc.querySelector("footer .foot-grid");
-      if (!fromRedirect && grid) {
-        help.className = "wrap";
-        grid.after(help);
-      } else {
-        help.className = "privacy-status";
-        doc.body.prepend(help);
-      }
-      help.innerHTML = 'If Google’s message does not appear, <a href="/cookies#choices">see how to manage cookies in your browser</a>.';
-    }
-    if (typeof fc.showRevocationMessage === "function") reopen();
-    else {
-      fc.callbackQueue = fc.callbackQueue || [];
-      fc.callbackQueue.push({ CONSENT_API_READY: reopen });
-    }
+    if (!dialog) build();
+    const choice = getConsent();
+    toggle.setAttribute("aria-checked", choice?.ads === true);
+    dialog.querySelector("[role=alert]").hidden = !storageFailed;
+    showView(gpc() ? "gpc" : choice ? "options" : "main");
+    dialog.showModal();
+    dialog.focus({ preventScroll: true });
+    body.scrollTop = 0;
   }
 
   function init() {
-    if (CONSENT_MODE === "google") {
-      loadAds();
-      if (new URLSearchParams(location.search).has("privacy-preferences") && scriptPresent()) {
-        // A refresh must not clear the user's new consent record a second time.
-        history.replaceState(null, "", location.pathname + location.hash);
-        showGoogleRevocation(true);
-      }
-      return;
+    slots = [...document.querySelectorAll("[data-thl-ad] ins.adsbygoogle")].map(template => {
+      const box = template.closest("[data-thl-ad]");
+      template.remove();
+      return { box, template };
+    });
+    window.thlPrivacyPreferences = open;
+    for (const button of document.querySelectorAll("[data-thl-privacy]")) {
+      button.setAttribute("aria-haspopup", "dialog");
+      button.addEventListener("click", open);
     }
-    var c = getConsent();
-    if (c && c.ads) loadAds();
-    else setSlots(false);
-    if (!c) open(); // no choice yet: ask on every page
+    window.addEventListener("storage", e => {
+      if (e.key !== null && e.key !== KEY) return;
+      if (dialog?.open && getConsent()) dialog.close();
+      syncConsent();
+    });
+    window.addEventListener("pageshow", e => { if (e.persisted) syncConsent(); });
+    syncConsent();
+    const url = new URL(location.href);
+    if (url.searchParams.has("privacy-preferences")) {
+      url.searchParams.delete("privacy-preferences");
+      history.replaceState(history.state, "", url);
+      open();
+    } else if (slots.length && !gpc() && !getConsent()) open();
   }
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

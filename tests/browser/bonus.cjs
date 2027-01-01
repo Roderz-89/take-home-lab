@@ -29,6 +29,7 @@ const configured = fs.readFileSync(__dirname + "/../../_headers", "utf8").split(
         else { await el.focus(); await page.keyboard.press("Enter"); }
       };
       await visit("/guides/pay-rise-student-loan");
+      await page.click('[data-thl-act="deny"]');
       await visit("/guides/student-loan-plan-2");
       await activate(page.locator('a[href="/guides/bonus#bonus-month"]'));
       await page.waitForURL(host + "/guides/bonus#bonus-month");

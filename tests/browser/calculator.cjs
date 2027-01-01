@@ -34,6 +34,7 @@ const presets = {
           p.url() + " overflow " + width,
         );
       await p.goto(host + "/");
+      await p.click('[data-thl-act="deny"]');
       await fits();
       const footer = L("footer");
       assert.equal(await footer.getByRole("link", { name: "Part of Tab Six Media", exact: true }).count(), 1);
@@ -219,7 +220,9 @@ const presets = {
         await p.emulateMedia({ media: "screen" });
         await p.click(".reset-example");
         await verify();
-        assert.equal(await p.evaluate(() => localStorage.length + sessionStorage.length), 0);
+        assert.deepEqual(await p.evaluate(() => [Object.keys(localStorage), sessionStorage.length]), [["thl-consent"], 0]);
+        const saved = await p.evaluate(() => JSON.parse(localStorage.getItem("thl-consent")));
+        assert.deepEqual(saved, { v: 4, ads: false, ts: new Date(saved.ts).toISOString() });
         assert.equal(await p.evaluate(() => document.querySelectorAll("form [name]").length), 0);
         assert.ok(
           !(await p.evaluate(() =>
@@ -242,14 +245,12 @@ const presets = {
       );
       assert.deepEqual(
         [...new Set(requests.filter((x) => !x.startsWith(host)))],
-        [
-          "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7612291779397704 GET ",
-        ],
+        [],
       );
       console.log(
         "PASS",
         width,
-        "no input in requests, links, storage or print, fixed AdSense loader blocked, no page errors",
+        "no input in requests, links, storage or print, no third-party requests after refusal, no page errors",
       );
       await p.close();
     }
